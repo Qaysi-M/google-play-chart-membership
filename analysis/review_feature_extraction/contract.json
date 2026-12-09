@@ -1,0 +1,10 @@
+{
+  "schema_version": "review-aspects-14-v1",
+  "features": ["core_task_quality", "usability", "reliability", "performance", "pricing_paywalls", "advertising", "notifications_engagement", "account_access", "support", "billing_trust", "content_relevance", "ui_design", "interface_motion", "overall_sentiment"],
+  "codes": {"P": 1, "M": -1, "Z": 0, "X": "not_mentioned", "U": "unclear"},
+  "score": "(n_positive - n_negative) / (n_positive + n_negative + n_mixed_neutral); NA if denominator is zero",
+  "model": "gpt-6-luna",
+  "auth": "existing ChatGPT login; no API key",
+  "source": "data/processed/play_store_capped_5000/v1",
+  "notes": ["Preserve missing reasons per review; never replace unmentioned or uninterpretable topics with zero.", "Opinions are reported by reviewers and are not independently verified app properties.", "Reuse annotations only for exactly identical review text under the same model/prompt/schema.", "Stars, chart membership, and app-level rating are not model inputs."]
+}

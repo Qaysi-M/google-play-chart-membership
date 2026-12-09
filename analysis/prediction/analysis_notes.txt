@@ -1,0 +1,57 @@
+Predicting Google Play chart membership
+
+The study sample comprises 25,000 apps with retained reviews. A random split
+by app, stratified by chart status, placed 20,000 apps in training and 5,000
+in testing. Each of the five training folds contains 954 charted and 3,046
+uncharted apps. The test set contains 1,193 charted and 3,807 uncharted apps.
+Apps from the same developer can appear in both sets. The previous inference
+analysis used the entire sample, so this is an internal prediction evaluation.
+
+All models use genre, content rating, log installs, listing star rating,
+the 14 written-review scores, and the availability indicators. Rating count
+and written-review count are excluded. For each training fold and final fit,
+missing star ratings take the mean observed in that training data. Missing
+review scores are coded as zero and each has a separate availability flag.
+
+The logistic regression uses three-degree-of-freedom natural splines for log
+installs and star rating. The classification forest uses 300 trees, minimum
+terminal node size 5, and tests 8 through 64 candidate columns per split in
+steps of 8 after categorical encoding. The linear support vector machine
+standardizes continuous variables using training data and encodes categories
+as binary columns. Its decision score is a weighted sum of the inputs plus
+an intercept. The radial model from the earlier comparison provides a
+benchmark on the same split. For that benchmark the radial kernel used
+gamma equal to the inverse of twice the sum of training input variances.
+
+For each forest setting and SVM cost, we find the cutoff with the highest F1
+across 20,000 pooled out-of-fold training scores. Within each model family,
+we select the setting and cutoff that together give the highest validation F1.
+Mean five-fold average precision is also reported for each candidate.
+For the forest, the selected pair was 24 candidate columns and 93 votes
+(validation F1 0.63818). The linear SVM was first evaluated at costs 0.001,
+0.01, 0.1, 0.5, and 2. Since 2 led that grid, we also evaluated 10 before
+scoring the test set. Cost 10 had the highest pooled validation F1 (0.61963)
+at a cutoff of -0.65780. Costs 0.5 and 2 were within 0.00010 of that F1.
+The earlier radial benchmark selected cost 2 from 0.5 and 2, reaching
+validation F1 0.64093 at a cutoff of -0.63169.
+Logistic regression has a fixed specification and uses the same F1 rule to
+choose its cutoff. Then each model is fit
+on all 20,000 training apps and evaluated on the same 5,000 test apps.
+The SVM score is a decision margin. Logistic and forest scores are the
+modeled probability and the fraction of trees voting for chart membership.
+
+Held-out findings
+The forest (24 candidate columns per split) had average precision 0.663,
+logistic regression 0.634, and the linear SVM 0.628. The test set charted
+share was 0.239. At its F1-based cutoff the linear SVM detected 862 of
+1,193 charted apps and flagged 688 uncharted apps. Test F1 was 0.646 for
+the forest, 0.635 for logistic regression, and 0.629 for the linear SVM.
+The earlier radial SVM detected 890 charted apps, flagged 626 uncharted apps
+and had test F1 0.657 and average precision 0.673. Both kernels were
+evaluated on the same previously used test set. Training-fold predictions
+determined the costs and cutoffs. The saved svm_kernel_comparison.csv
+contains the current linear result and the historical radial benchmark.
+
+Reproduce from the project root in this order:
+  Rscript analysis/prepare_inference_data.R
+  Rscript analysis/compare_prediction_models.R

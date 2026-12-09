@@ -1,0 +1,584 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage{helvet,booktabs,array,tikz,graphicx}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usetheme{Boadilla}
+\setbeamertemplate{navigation symbols}{}
+\definecolor{Garnet}{HTML}{782F40}
+\definecolor{Gold}{HTML}{CEB888}
+\definecolor{Ink}{HTML}{24343E}
+\definecolor{Muted}{HTML}{596A72}
+\definecolor{Teal}{HTML}{13796F}
+\definecolor{Rust}{HTML}{A44932}
+\definecolor{Tint}{HTML}{ECF5F3}
+\definecolor{Mist}{HTML}{EFF2F3}
+\definecolor{Hair}{HTML}{D4DDDD}
+\definecolor{ForestCol}{HTML}{B66A27}
+\definecolor{SvmCol}{HTML}{176E78}
+\definecolor{LogCol}{HTML}{756587}
+\setbeamercolor{normal text}{fg=Ink,bg=white}
+\setbeamercolor{structure}{fg=Ink}
+\setbeamercolor{frametitle}{fg=white,bg=Garnet}
+\setbeamercolor{author in head/foot}{fg=white,bg=Garnet}
+\setbeamercolor{title in head/foot}{fg=Ink,bg=Gold}
+\setbeamercolor{date in head/foot}{fg=white,bg=Ink}
+\setbeamersize{text margin left=.74cm,text margin right=.74cm}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\newcommand{\sectionmarktext}{}
+\newcommand{\partmark}[1]{\renewcommand{\sectionmarktext}{#1}}
+\setbeamertemplate{frametitle}{\nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,ht=.71cm,dp=.23cm,leftskip=.74cm,rightskip=.74cm]{frametitle}
+  \usebeamerfont{frametitle}\insertframetitle\hfill{\scriptsize\mdseries\sectionmarktext}
+  \end{beamercolorbox}}
+\setbeamertemplate{footline}{\leavevmode\hbox{%
+  \begin{beamercolorbox}[wd=.54\paperwidth,ht=2.8ex,dp=1.15ex,leftskip=.74cm]{author in head/foot}
+  \tiny Yoav Noiman and Mohammed Qaysi \quad | \quad STA5168
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.36\paperwidth,ht=2.8ex,dp=1.15ex,center]{title in head/foot}
+  \tiny Google Play Store \quad | \quad Florida State University
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.10\paperwidth,ht=2.8ex,dp=1.15ex,center]{date in head/foot}
+  \tiny\insertframenumber\,/\,\inserttotalframenumber
+  \end{beamercolorbox}}}
+\graphicspath{{analysis/final_figures/}{final_figures/}}
+\newcommand{\bigstat}[2]{{\fontsize{28}{30}\selectfont\bfseries\color{Teal}#1\par}\vspace{1mm}{\small #2\par}}
+\newcommand{\labeltext}[1]{{\small\bfseries\color{Muted}#1\par}}
+\newcommand{\captionline}[1]{\par\vspace{2mm}{\fontsize{8.5}{10}\selectfont\color{Muted}#1\par}}
+\newcommand{\ruling}{\par\vspace{2mm}{\color{Hair}\hrule height .65pt}\vspace{2mm}}
+\newcommand{\emphline}[1]{{\large\bfseries #1\par}}
+\newcommand{\modeldot}[1]{\tikz[baseline=-.6ex]\fill[#1] (0,0) circle (2.4pt);}
+\newcommand{\fixedsettings}{\par{\small\bfseries\color{Muted}Fixed before training}\par}
+\newcommand{\cvsettings}{\ruling{\small\bfseries\color{Teal}Selected by five-fold CV (highest F1)}\par}
+\newcommand{\parameteritem}[2]{\par\vspace{1mm}{\small\textcolor{Muted}{\textbullet}\enspace\textbf{#1}\enspace #2\par}}
+\newcommand{\cvpick}[1]{\tikz[baseline=(value.base)]\node[fill=Teal,text=white,rounded corners=3pt,inner xsep=3pt,inner ysep=1.8pt,font=\small\bfseries] (value) {#1};}
+\title{What makes an app chart?}
+\subtitle{Clues from app listings and user reviews}
+\author{Yoav Noiman and Mohammed Qaysi}
+\institute{Florida State University}
+\hypersetup{pdftitle={What makes an app chart?},pdfauthor={Yoav Noiman and Mohammed Qaysi}}
+\begin{document}
+
+\partmark{Final presentation}
+\begin{frame}{Google Play Store}
+\begin{columns}[c,onlytextwidth]
+\column{.53\textwidth}
+{\fontsize{31}{34}\selectfont\bfseries What makes\\an app \textcolor{Teal}{chart?}\par}
+\vspace{3mm}
+{\large Clues from app listings\\and user reviews\par}
+\vspace{7mm}
+{\small Yoav Noiman and Mohammed Qaysi\\Florida State University \enspace$\cdot$\enspace Fall 2026\par}
+\column{.44\textwidth}\centering
+\begin{tikzpicture}[x=1cm,y=1cm,line cap=round,line join=round]
+  % A chart card with an open slot for the incoming app.
+  \fill[Mist,rounded corners=9pt] (1.53,-.08) rectangle (5.75,4.40);
+  \draw[fill=white,draw=Hair,rounded corners=9pt] (1.46,0) rectangle (5.68,4.48);
+  \node[anchor=west,font=\large\bfseries] at (1.69,3.97) {Top Free};
+  \node[anchor=west,font=\scriptsize,text=Muted] at (1.72,3.53) {U.S. category charts};
+  \draw[Hair] (1.77,3.25)--(5.36,3.25);
+  \foreach \y/\rank in {2.77/1,1.91/2} {
+    \node[font=\small\bfseries,text=Muted] at (1.99,\y) {\rank};
+    \fill[Hair,rounded corners=3pt] (2.33,\y-.23) rectangle ++(.46,.46);
+    \draw[Hair,line width=2.7pt] (3.04,\y+.08)--(4.91,\y+.08);
+    \draw[Mist,line width=2pt] (3.04,\y-.11)--(4.16,\y-.11);
+  }
+  \fill[Tint,rounded corners=4pt] (1.69,.61) rectangle (5.45,1.42);
+  \node[font=\small\bfseries,text=Teal] at (1.99,1.02) {3};
+  \draw[Teal,dashed,rounded corners=3pt] (2.31,.77) rectangle ++(.50,.50);
+  \draw[Teal!55,line width=2.7pt] (3.04,1.09)--(4.91,1.09);
+  \draw[Teal!25,line width=2pt] (3.04,.90)--(4.16,.90);
+  % The arrow and the star tile read together as one app entering the chart.
+  \draw[Teal,line width=1.6pt,-{Stealth[length=2.3mm]}]
+    (.96,.39) .. controls (1.47,.37) and (1.84,.69) .. (2.43,.92);
+  \begin{scope}[shift={(.50,.43)},rotate=10]
+    \fill[Teal,rounded corners=6pt] (-.54,-.54) rectangle (.54,.54);
+    \fill[white] (90:.33)--(54:.15)--(18:.33)--(-18:.15)--(-54:.33)--
+      (-90:.15)--(-126:.33)--(-162:.15)--(162:.33)--(126:.15)--cycle;
+  \end{scope}
+\end{tikzpicture}
+\end{columns}
+\note{What sets a charted app apart? We compared free apps that appeared on their category's U.S. Top Free chart in October 2026 with apps that did not. The chart illustration is schematic.}
+\end{frame}
+
+\partmark{Study overview}
+\begin{frame}{What do we want to learn?}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \foreach \x/\heading/\badge in {0/Inference/Top Free,7.2/Prediction/?} {
+    \filldraw[fill=white,draw=Hair,rounded corners=6pt] (\x,0) rectangle ++(6.84,3.62);
+    \node[anchor=west,font=\Large\bfseries,text=Ink] at (\x+.34,2.90) {\heading};
+    \node[anchor=east,fill=Tint,text=Teal,rounded corners=3pt,inner sep=5pt,
+      font=\small\bfseries] at (\x+6.49,2.90) {\badge};
+    \draw[Hair] (\x+.35,2.31)--(\x+6.49,2.31);
+  }
+  \node[anchor=west,align=left,text width=5.95cm,font=\large] at (.35,1.25)
+    {Which features are associated with a place on the Top Free chart?};
+  \node[anchor=west,align=left,text width=5.95cm,font=\large] at (7.55,1.25)
+    {How accurately can we tell whether an app charted from its listing and reviews?};
+\end{tikzpicture}
+\note{For inference we compare charted and uncharted apps to identify associations.
+For prediction we hide chart status from the model and evaluate its predictions on held-out apps.}
+\end{frame}
+
+\partmark{Data collection}
+\begin{frame}{How we built the dataset}
+\labeltext{U.S. Google Play \enspace$\cdot$\enspace October 2026}
+\vspace{5mm}
+\begin{columns}[T,onlytextwidth]
+\column{.31\textwidth}\bigstat{28,856}{free apps found through charts and searches across 32 categories}
+\column{.31\textwidth}\bigstat{25,000}{apps with written reviews, including 5,963 on a Top Free chart}
+\column{.31\textwidth}\bigstat{2.85M}{reviews analyzed, sampling up to 200 per app}
+\end{columns}
+\vspace{5mm}
+\ruling
+\small Each app's listing was linked to \textbf{14 review scores}: 13 topics and overall sentiment.
+\note{In October 2026, we aimed for 1,000 free apps per U.S. Google Play category across 31 categories.
+For Art \& Design, our initial target was 2,000. We started with each category's Top Free chart,
+requesting up to 200 apps. Those apps counted toward the category target. We then searched for
+additional apps, checked their category and price, and removed duplicates. Actual totals ranged
+from 105 apps in Libraries \& Demo to 1,682 in Art \& Design.
+\par\medskip
+For each app, we kept up to 5,000 of the newest reviews we collected. From those, we randomly
+sampled 200 without replacement, or used all available reviews if there were fewer than 200.
+That gave us 2,846,364 reviews. We scored the text for 13 topics and overall sentiment, then
+combined the review scores for each app and linked them to its listing.
+\par\medskip
+Of the 28,856 apps collected, 3,856 had no retained reviews. Our analysis therefore used 25,000
+apps: 5,963 charted and 19,037 uncharted. Chart status refers to the saved October snapshot.
+In the full dataset, we coded 2,003 originally blank chart flags as uncharted.}
+\end{frame}
+
+\partmark{App features}
+\begin{frame}{What do we know about each app?}
+\begin{columns}[T,onlytextwidth]
+  \column{.32\textwidth}
+  \bigstat{4}{listing features}
+  \ruling
+  \small Genre\par Content rating\par Install count\par Average star rating
+
+  \column{.63\textwidth}
+  \bigstat{14}{scores from written reviews}
+  \ruling
+  \small
+  \begin{tabular}{@{}p{2.12cm}@{\hspace{.18cm}}p{6.27cm}@{}}
+    \textbf{Function} & Core task quality, reliability, performance\\[2pt]
+    \textbf{Interaction} & Usability, interface design, interface motion, account access\\[2pt]
+    \textbf{Cost and trust} & Pricing and paywalls, advertising, billing trust\\[2pt]
+    \textbf{Experience} & Content relevance, support, notifications and engagement\\[2pt]
+    \textbf{Overall} & Sentiment expressed in the review text
+  \end{tabular}
+\end{columns}
+\vspace{4mm}
+\textcolor{Teal}{\textbf{Outcome}}\quad Did the app appear on its category's Top Free chart?
+\note{Each row in the analysis represents one app. Content rating describes the intended
+audience, such as Everyone or Teen. Average star rating is the numeric score on the listing.
+Overall sentiment comes from what reviewers wrote. Each review feature ranges from $-1$
+to $+1$, with higher scores indicating more favorable feedback. We also collected the
+number of ratings and the number of written reviews; the correlation analysis explains why we
+kept install count and omitted those two counts.}
+\end{frame}
+
+\partmark{Missing data}
+\begin{frame}{Some review topics are rarely discussed}
+\small Share of the 25,000 apps with an assessable opinion in their sampled reviews
+\par\vspace{1mm}\centering
+\includegraphics[width=.97\linewidth,height=4.50cm,keepaspectratio]{coverage.pdf}
+\par\vspace{1mm}\raggedright
+\textbf{Only 930 apps} had scores for all 14 features. Requiring installs and a valid star rating as well left \textbf{920}.
+\note{Each app had up to 200 sampled reviews scored on 13 topics plus overall sentiment. An observed score can be zero. Coverage answers how often the sampled text supplied an assessable opinion. Interface motion concerns scrolling and transitions; interface design concerns visual appearance.}
+\end{frame}
+
+\begin{frame}{How we filled the missing values}
+\begin{columns}[T,onlytextwidth]
+\column{.47\textwidth}
+\labeltext{Missing review score}
+\bigstat{0}{No assessable opinion in the sampled reviews.}
+\column{.47\textwidth}
+\labeltext{Missing star rating}
+\bigstat{4.166}{Average stars among the 19,426 rated apps.}
+\end{columns}
+\vspace{4mm}
+\ruling
+\small We flagged every filled value. All \textbf{25,000 apps} stayed in the analysis.
+\note{We filled 124,989 of 350,000 review-feature scores with zero. An observed zero can
+mean the available opinions were neutral, mixed, or balanced. The topic's observed-score
+indicator distinguishes that case from a blank that we filled. For the 5,574 apps
+without listing stars we used the full-precision observed mean and set the rating-unavailable
+indicator to one. Later, prediction recalculates the star-rating fill within each training fold.}
+\end{frame}
+
+\partmark{Feature selection}
+\begin{frame}{Correlations after filling missing values}
+\centering\includegraphics[height=6.45cm,width=.99\linewidth,keepaspectratio]{full_correlations_after_fill.pdf}
+\raggedright\captionline{Pearson correlations use 25,000 apps, or 19,426 for pairs involving rating count or review count.}
+\note{This matrix shows the 14 review scores and four numeric listing measures. Stars and
+review scores use the fills from the preceding slide. We kept the two unused listing
+counts as recorded and used available pairs. Counts use log(1 + count).
+For example, stars and overall sentiment correlate 0.44 after filling. Later we report
+0.575 when asking the separate question about apps with both measures actually observed.}
+\end{frame}
+
+\begin{frame}{Three popularity counts move together}
+\begin{columns}[c,onlytextwidth]
+\column{.55\textwidth}\centering
+\includegraphics[width=\linewidth]{count_correlations_after_fill.pdf}
+\column{.41\textwidth}
+\labeltext{Kept}
+{\Large\bfseries\color{Teal}Install count\par}
+\ruling
+\labeltext{Dropped}
+Rating count\par
+Written-review count
+\end{columns}
+\captionline{Pearson correlations of log counts among the 19,426 apps with all three counts.}
+\note{Installs correlated 0.93 with rating count and 0.75 with written-review count.
+The correlation between the two counts was 0.82. Filling stars and review scores leaves
+these three count comparisons unchanged. We kept installs as the popularity measure,
+along with average stars and the features derived from written text.}
+\end{frame}
+
+\partmark{Inference}
+\begin{frame}{Inference with logistic regression}
+\labeltext{Outcome}\emphline{Did the app appear on its category's Top Free chart?}
+\vspace{3mm}
+We compared the odds of charting as one feature varied, holding the other modeled features fixed.
+\ruling
+\labeltext{How to read an adjusted odds ratio}
+\begin{columns}[T,onlytextwidth]
+\column{.31\textwidth}{\Large\bfseries\color{Rust}Below 1\par}\small Lower odds
+\column{.31\textwidth}{\Large\bfseries 1\par}\small Equal odds
+\column{.31\textwidth}{\Large\bfseries\color{Teal}Above 1\par}\small Higher odds
+\end{columns}
+\captionline{\hyperlink{methodrefs}{Agresti (2013), Chapters 4--6.}}
+\note{We fit a logistic regression because the outcome is binary: charted or uncharted.
+The model used all 25,000 apps and included the four listing features, the 14 review
+scores, and the indicators for whether stars and review scores were available.
+Odds are the probability of charting divided by the probability of being uncharted.
+For example, an odds ratio of 1.20 means 20 percent higher odds. The size of the
+corresponding probability change depends on the starting probability. These estimates
+describe associations in our collected sample.}
+\end{frame}
+
+\begin{frame}{Listing features and charting odds}
+\begin{columns}[T,onlytextwidth]
+\column{.48\textwidth}\labeltext{200,000 vs.\ 100,000 installs}
+\bigstat{32\%}{higher adjusted odds of charting}
+\column{.48\textwidth}\labeltext{4.5 vs.\ 4.0 stars}
+\bigstat{55\%}{higher adjusted odds of charting}
+\end{columns}
+\vspace{4mm}
+\ruling
+\small Genre, content rating, installs, and stars each passed the overall test ($p<0.001$).
+\note{Installs and stars stayed continuous in the model. The two examples compare points
+on fitted curves while holding the other predictors fixed. The adjusted odds ratio
+for 200,000 versus 100,000 installs was 1.32 (95 percent CI 1.29 to 1.36).
+For 4.5 versus 4.0 observed stars it was 1.55 (1.42 to 1.68). We used natural splines
+with three degrees of freedom for log(1 + installs) and for stars. Standard errors were
+clustered by developer across 18,566 developers.}
+\end{frame}
+
+\begin{frame}{Eight review features were associated with charting}
+\begin{columns}[c,onlytextwidth]
+\column{.64\textwidth}
+\includegraphics[width=\linewidth]{review_associations.pdf}
+\column{.33\textwidth}
+\labeltext{Interface motion}
+\emphline{\textcolor{Teal}{16\% higher odds}}
+\ruling
+\labeltext{Usability}
+\emphline{\textcolor{Rust}{15\% lower odds}}
+\end{columns}
+\captionline{Each estimate is for a 0.5-point higher review score. Bars show 95\% confidence intervals.}
+\note{A 0.5-point increase represents more favorable feedback on the scale from -1 to +1.
+Each comparison holds the other predictors fixed. Eight of the 14 tests passed the
+Holm-adjusted 0.05 threshold. The confidence intervals are pointwise and clustered by
+developer. The horizontal axis uses a log scale. The three estimates above one are interface motion, technical performance, and support. The other five are advertising, core task quality, account access, usability, and overall sentiment. The 14 scores were jointly significant, Wald chi-square 799.6 on 14 degrees of freedom, p below .001.}
+\end{frame}
+
+\begin{frame}{Six review topics had inconclusive results}
+\begin{columns}[c,onlytextwidth]
+\column{.65\textwidth}\includegraphics[width=\linewidth]{other_reviews.pdf}
+\column{.32\textwidth}
+\labeltext{Reliability}
+{\Large\bfseries 1.03\par}\small adjusted odds ratio
+\captionline{95\% CI: 0.97--1.09}
+\end{columns}
+\captionline{All six intervals include 1 (equal odds) for a 0.5-point higher review score.}
+\note{For reliability, the interval allows for slightly lower or higher charting odds.
+The intervals are pointwise, and none of these tests passed the Holm threshold. We kept all
+six features for prediction. Interface design measures visual appearance, whereas
+interface motion measures smooth scrolling, gestures, and transitions.}
+\end{frame}
+
+\partmark{Stars and reviews}
+\begin{frame}{Star ratings and overall sentiment}
+\labeltext{Stars and sentiment move together}
+Higher-rated apps generally had more positive written reviews
+(\textbf{$r=0.575$} among apps with both scores observed).
+\ruling
+\labeltext{They point in opposite directions for charting}
+Holding other features fixed, 4.5 vs.\ 4.0 stars corresponded to
+\textcolor{Teal}{\textbf{55\% higher odds}} of charting. A 0.5-point higher
+sentiment score corresponded to \textcolor{Rust}{\textbf{43\% lower odds}}.
+\ruling
+\small\textbf{One possibility} is that users let the stars say ``great app''
+and use the review to say what could be better.
+\note{The first point uses the 19,420 apps with observed stars and sentiment.
+Charted apps averaged 4.30 stars and +0.217 sentiment; uncharted apps averaged
+4.11 stars and +0.312 sentiment. The second point comes from the 25,000-app
+logistic regression. The adjusted odds ratio for a 0.5-point higher sentiment
+score was 0.57 (95 percent CI 0.52 to 0.62). Removing stars and their
+availability indicator gave an odds ratio of 0.88 (0.82 to 0.94).
+For example, someone might give an app five stars and write, ``Please make
+the search easier to use.'' Read together, the stars express overall approval
+and the text gives the developer a specific improvement to make. This is an
+illustrative example. To see whether this helps explain the charting result,
+we would need to compare how often high-star reviews contain suggestions for
+improvement in charted and uncharted apps.}
+\end{frame}
+
+\partmark{Prediction}
+\begin{frame}{Can we predict which apps charted?}
+\emphline{Given an app's listing and reviews, can we identify a charted app?}
+\vspace{5mm}
+\begin{columns}[T,onlytextwidth]
+\column{.31\textwidth}\labeltext{Logistic regression}\large A probability
+\column{.31\textwidth}\labeltext{Random forest}\large A vote from each tree
+\column{.32\textwidth}\labeltext{Linear SVM}\large A decision score
+\end{columns}
+\ruling
+\small All three use the same listing features, review scores, and availability indicators.
+\note{Inference asked how features were associated with chart membership. For prediction,
+we give each model the features of a held-out app and compare its prediction with the
+saved chart label. SVM stands for support vector machine.}
+\end{frame}
+
+\begin{frame}{Split once, validate in five folds}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+  % Ribbon thickness is proportional to the number of apps (0.12 cm per 1,000).
+  \fill[Teal!32] (0,.95) .. controls (1.5,.95) and (2.3,1.05) .. (3.8,1.05)
+    -- (3.8,3.45) .. controls (2.3,3.45) and (1.5,3.35) .. (0,3.35) -- cycle;
+  \fill[Hair] (0,.35) .. controls (1.5,.35) and (2.3,-.10) .. (3.8,-.10)
+    -- (3.8,.50) .. controls (2.3,.50) and (1.5,.95) .. (0,.95) -- cycle;
+
+  % The five ribbons partition the training set. Fold 1 validates in this round.
+  \foreach \fold in {1,...,5} {
+    \pgfmathsetmacro{\starttop}{3.45-(\fold-1)*.48}
+    \pgfmathsetmacro{\endtop}{3.83-(\fold-1)*.67}
+    \ifnum\fold=1
+      \def\ribboncolor{Garnet!40}\def\barcolor{Garnet}\def\foldrole{Validate}
+    \else
+      \def\ribboncolor{Teal!26}\def\barcolor{Teal}\def\foldrole{Fit}
+    \fi
+    \fill[\ribboncolor] (3.8,\starttop)
+      .. controls (5.4,\starttop) and (6.2,\endtop) .. (7.8,\endtop)
+      -- (7.8,{\endtop-.48})
+      .. controls (6.2,{\endtop-.48}) and (5.4,{\starttop-.48}) .. (3.8,{\starttop-.48})
+      -- cycle;
+    \fill[\barcolor] (7.8,\endtop) rectangle ++(.11,-.48);
+    \node[anchor=west] at (8.02,{\endtop-.24})
+      {Fold \fold\quad \textcolor{\barcolor}{\textbf{\foldrole}}};
+  }
+  \fill[Ink] (-.12,.35) rectangle (0,3.35);
+  \fill[Teal] (3.72,1.05) rectangle (3.84,3.45);
+  \fill[Muted] (3.72,-.10) rectangle (3.84,.50);
+  \node[above right,inner xsep=0pt,font=\small\bfseries] at (-.12,3.47) {25,000 apps};
+  \node[above,font=\small\bfseries] at (3.8,3.57) {20,000 training apps};
+  \node[right,text=Muted] at (3.95,.20) {\textbf{5,000 test apps} held for final testing};
+  \node[above right,inner xsep=0pt,font=\small\bfseries] at (7.8,3.93) {4,000 apps per fold};
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\small
+  \item Each round, fit on 16,000 apps and validate on 4,000. Every fold takes one turn.
+  \item Pool the five rounds' scores to choose the settings and cutoff with the highest F1.
+\end{itemize}
+\note{We randomly split apps 80/20, stratifying by chart status. Each training app
+received one out-of-fold score per candidate setting. Each training fold held 954
+charted and 3,046 uncharted apps. We learned preprocessing
+within each training fit. For each candidate setting we tried the distinct pooled scores
+as cutoffs and calculated F1, the harmonic mean of precision and recall. We kept the
+setting and cutoff with the highest pooled F1. The test set had 1,193 charted apps.}
+\end{frame}
+
+\begin{frame}{Logistic regression}
+\noindent Logistic regression uses an app's features to estimate its probability of charting.\par
+\vspace{3mm}
+\begin{columns}[c,onlytextwidth]
+\column{.45\textwidth}\centering
+\begin{tikzpicture}[x=.86cm,y=.93cm,line cap=round,font=\scriptsize]
+  \node[anchor=west,text=Muted] at (0,3.68) {Probability of charting};
+  \draw[Muted,-{Stealth}] (0,0)--(0,3.46);
+  \draw[Muted,-{Stealth}] (0,0)--(5.75,0) node[below left] {Model score};
+  \foreach \y/\pct in {0/0,3.2/100}
+    \node[anchor=east,text=Muted] at (0,\y) {\pct\%};
+  \draw[Teal,dashed] (0,.897)--(5.48,.897);
+  \node[anchor=east,text=Teal,font=\scriptsize\bfseries] at (0,.897) {28\%};
+  \draw[LogCol,very thick,domain=0:5.48,samples=65] plot (\x,{3.2/(1+exp(2.6-\x))});
+  \fill[Teal] (1.657,.897) circle (2.5pt);
+\end{tikzpicture}
+\par{\scriptsize\color{Muted}Flag an app when its probability reaches the cutoff.}
+\column{.51\textwidth}
+\fixedsettings
+\parameteritem{Predictors}{App listings and review features}
+\cvsettings
+\parameteritem{Probability cutoff}{$\geq$ \cvpick{28.04\%}}
+\end{columns}
+\captionline{\hyperlink{methodrefs}{Agresti (2013), Chapters 4--6.}}
+\note{We refit the same regression specification used for inference on each training
+partition. Its coefficients and spline knots were learned from the training data.
+The cutoff was the only choice made by cross-validation.}
+\end{frame}
+
+\begin{frame}{Random forest}
+\noindent A random forest combines votes from many decision trees, each asking a series of questions about the app.\par
+\vspace{3mm}
+\begin{columns}[c,onlytextwidth]
+\column{.45\textwidth}\centering
+\begin{tikzpicture}[x=.86cm,y=.85cm,line cap=round]
+\foreach \x/\t/\leaf/\v in {0/1/Teal/Yes,2.6/2/Muted/No,5.2/300/Teal/Yes}{
+ \begin{scope}[shift={(\x,0)}]
+   \node[font=\scriptsize\bfseries,text=Muted] at (0,2.93) {Tree \t};
+   \draw[Hair,line width=1.2pt] (0,2.45)--(-.58,1.85)--(-.85,1.22)
+     (-.58,1.85)--(-.3,1.22) (0,2.45)--(.58,1.85)--(.85,1.22) (.58,1.85)--(.3,1.22);
+   \draw[\leaf,line width=1.4pt] (0,2.45)--(.58,1.85)--(.3,1.22);
+   \foreach \a/\b in {0/2.45,-.58/1.85,.58/1.85,-.85/1.22,-.3/1.22,.85/1.22,.3/1.22}
+     \fill[white,draw=Muted] (\a,\b) circle (.072);
+   \fill[\leaf] (.3,1.22) circle (.10);
+   \node[font=\small\bfseries,text=\leaf] at (0,.70) {\v};
+ \end{scope}
+}
+\node[text=Muted] at (3.90,1.86) {$\cdots$};
+\end{tikzpicture}
+\par{\scriptsize\color{Muted}Each tree casts one vote on the same app.}
+\column{.51\textwidth}
+\fixedsettings
+\parameteritem{Number of trees}{300}
+\parameteritem{Node size}{5}
+\cvsettings
+\parameteritem{Predictor columns per split}{\newline
+  8,\; 16,\; \cvpick{24},\; 32,\; 40,\; 48,\; 56,\; 64}
+\parameteritem{Vote cutoff}{$\geq$ \cvpick{93 of 300} (31\%)}
+\end{columns}
+\captionline{\hyperlink{methodrefs}{James et al. (2021), Chapter 8.}}
+\note{Each tree trains on a bootstrap sample. At each split it considers a fresh random
+subset of predictor columns. We tested 8, 16, 24, 32, 40, 48, 56, and 64 columns.
+For each setting we tried the observed vote counts as cutoffs. The winning pair
+was 24 columns and 93 votes, with pooled validation F1 of 0.6382.}
+\end{frame}
+
+\begin{frame}{Linear support vector machine}
+\noindent A linear SVM learns a straight boundary that separates charted and uncharted apps with as much margin as possible while allowing some errors.\par
+\vspace{3mm}
+\begin{columns}[c,onlytextwidth]
+\column{.45\textwidth}\centering
+\begin{tikzpicture}[x=.93cm,y=.83cm,line cap=round]
+ \fill[Tint] (.18,3.48)--(5.12,3.48)--(5.12,.67)--cycle;
+ \draw[Hair,-{Stealth}] (0,0)--(5.38,0) node[below left,font=\scriptsize,text=Muted]{Feature 1};
+ \draw[Hair,-{Stealth}] (0,0)--(0,3.89) node[above right,font=\scriptsize,text=Muted]{Feature 2};
+ \draw[SvmCol,line width=1.4pt] (.18,3.48)--(5.12,.67);
+ \foreach \a/\b in {.55/.7,.72/1.45,1.26/1.15,1.10/2.34,2.01/.64,2.24/1.63,3.07/.70,3.86/.79}
+   \draw[Muted,line width=.85pt] (\a,\b) circle (.085);
+ \foreach \a/\b in {1.58/3.27,2.12/2.83,2.82/2.66,2.93/3.26,3.47/2.11,4.04/2.85,4.32/1.72,4.71/2.32}
+   \fill[Teal] (\a,\b) circle (.093);
+\end{tikzpicture}
+\par{\scriptsize\color{Muted}Filled dots represent charted apps. The line is the decision boundary.}
+\column{.51\textwidth}
+\fixedsettings
+\parameteritem{Kernel}{Linear}
+\parameteritem{Scaling}{Standardize continuous predictors using training data}
+\cvsettings
+\parameteritem{Cost $C$}{\newline
+  0.001,\; 0.01,\; 0.1,\; 0.5,\; 2,\; \cvpick{10}}
+\parameteritem{Decision score cutoff}{$\geq$ \cvpick{$-0.6578$}}
+\end{columns}
+\captionline{\hyperlink{methodrefs}{James et al. (2021), Chapter 9.}}
+\note{The line illustrates a decision boundary in two features. Our fitted model uses
+all predictors. Cost changes the fitted weights; a larger cost penalizes violations more.
+The cutoff sets where to classify an app along the fitted score. We tested costs 0.001,
+0.01, 0.1, 0.5, 2, and 10. The best validation F1 was 0.61963 at 10, about 0.00010
+above 0.5. SVM margins are signed scores and can be negative.}
+\end{frame}
+
+\begin{frame}{The random forest had the highest test F1}
+\noindent All three models predicted chart status for the same 5,000 held-out apps.\par
+\vspace{3mm}
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}l@{\hspace{8mm}}ccc@{}}
+\toprule
+Model & \textbf{F1} & \textbf{Precision} & \textbf{Recall}\\
+ & & \scriptsize Flagged apps that charted & \scriptsize Charted apps found\\
+\midrule
+Random forest & \textcolor{Teal}{\textbf{0.646}} & 55.3\% & \textcolor{Teal}{\textbf{77.6\%}}\\
+Logistic regression & 0.635 & 54.0\% & 77.0\%\\
+Linear SVM & 0.629 & \textcolor{Teal}{\textbf{55.6\%}} & 72.3\%\\
+\bottomrule
+\end{tabular}
+\par\vspace{2mm}
+{\small F1 is the harmonic mean of precision and recall.\quad
+\(\displaystyle F_1=\frac{2\,\times\,\text{precision}\,\times\,\text{recall}}{\text{precision}+\text{recall}}\)}
+\end{center}
+\ruling
+\small The forest found \textbf{64 more charted apps} than the SVM. Their precision differed by only \textbf{0.3 percentage points}.
+\note{We selected each model's cutoff using pooled five-fold validation F1 on the training set. This table uses those cutoffs on the held-out test set. F1 is the harmonic mean of precision and recall. Of the 1,193 charted apps, the forest found 926, logistic regression found 919, and the linear SVM found 862.}
+\end{frame}
+
+\partmark{Conclusions}
+\begin{frame}{What we learned about chart membership}
+\begin{columns}[T,onlytextwidth]
+\column{.47\textwidth}
+\labeltext{Association}
+\emphline{Stars and written reviews tell different parts of the story.}
+\vspace{2mm}\small Charted apps had higher average stars. More positive written sentiment was associated with lower charting odds after adjustment.
+\column{.47\textwidth}
+\labeltext{Prediction}
+\emphline{All three models predicted charting about equally well.}
+\vspace{2mm}\small Test F1 ranged from \textbf{0.629 to 0.646}. All three beat the \textbf{0.385} F1 achieved by flagging every app as charted.
+\end{columns}
+\ruling
+\small\textbf{Scope.} These are associations within free apps found through U.S. charts and searches. The test measures performance on other apps from this collection; generalization to a later chart snapshot remains open.
+\note{Of the 5,000 test apps, 1,193 charted. Flagging every app gives 100 percent recall but only 23.86 percent precision, for an F1 of 0.385. All three models found 72 to 78 percent of charted apps, and 54 to 56 percent of their flags were correct. The narrow F1 range describes this test set. Self-selected reviewers and the sampling of apps affect interpretation. Missingness indicators preserve information about score availability without recovering an unobserved opinion. The earlier inference analysis used the full sample. A later storefront snapshot would provide an external test.}
+\end{frame}
+
+\partmark{Additional methods}
+\begin{frame}{Attempted Methods}
+  \begin{itemize}
+    \item We performed bidirectional variable selection using BIC, which resulted in few predictors being removed. This suggests that most of our original predictors contributed useful information to the model.
+    \item We also evaluated alternative methods, including XGBoost, generalized additive models (GAMs), and Elastic Net. However, their predictive performance was broadly similar to that of our other models.
+    \item Further tuning may yield small gains. On the same test apps, the SVM with a radial kernel reached \textbf{0.657 F1}, compared with \textbf{0.629} for the linear SVM.
+  \end{itemize}
+\end{frame}
+
+\partmark{Discussion}
+\begin{frame}{Limitations}
+  \begin{itemize}
+    \item \textbf{Sampling by genre.} In most categories we targeted 1,000 apps, including up to 200 charted apps. These targets limit what we can infer about how often apps chart in each genre across the store.
+    \item \textbf{One snapshot.} We lack daily or monthly changes in downloads and reviews. Apps gaining enough momentum to enter the Top 200 can resemble apps about to leave it.
+    \item \textbf{Missing business metrics.} Revenue and daily active users may help explain chart performance. We could not measure either from the public listings.
+  \end{itemize}
+  \note{The targets describe the collection plan. Actual category sizes and chart counts varied. A more representative sample would let us test whether genre is more strongly associated with charting.}
+\end{frame}
+
+\begin{frame}{Future Work}
+  \begin{itemize}
+    \item Collect a new snapshot of our apps to incorporate changes in downloads and ratings, and evaluate how well our existing model generalizes to future data.
+    \item Expand our analysis to other platforms, such as Apple's App Store and Steam, to explore the possibility of developing a more generalizable model.
+  \end{itemize}
+\end{frame}
+
+\partmark{}
+\begin{frame}[label=methodrefs]{References}
+  \small
+  \begin{itemize}
+    \item Agresti, A. (2013). \textit{Categorical Data Analysis}. 3rd Edition. John Wiley \& Sons.
+    \item James, G., Witten, D., Hastie, T., and Tibshirani, R. (2021).
+      \textit{An Introduction to Statistical Learning: With Applications in R}. 2nd Edition. Springer.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The End}
+  \begin{block}{Thanks for Listening}
+    Any Questions?
+  \end{block}
+\end{frame}
+\end{document}

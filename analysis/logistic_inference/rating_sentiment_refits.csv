@@ -1,0 +1,7 @@
+"model","comparison","odds_ratio","lower_95","upper_95"
+"Full","+0.5 observed sentiment",0.569896928893866,0.521631775976025,0.622627923605613
+"Full","4.5 vs 4.0 observed stars",1.54565439832267,1.42477156969828,1.67679336804856
+"Without rating and its indicator","+0.5 observed sentiment",0.878806313739644,0.818478711400822,0.943580482071272
+"Without sentiment and its indicator","4.5 vs 4.0 observed stars",1.41449678425198,1.30672703174457,1.531154636013
+"Without rating, retaining its indicator","+0.5 observed sentiment",0.838082849622395,0.777266570089205,0.90365762514472
+"Without sentiment, retaining its indicator","4.5 vs 4.0 observed stars",1.41443460864684,1.30666679021561,1.53109061707143

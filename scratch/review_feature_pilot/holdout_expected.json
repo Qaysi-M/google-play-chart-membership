@@ -1,0 +1,20 @@
+[
+  {"i":0,"expected":{"ui_design":"Z","interface_motion":"X","performance":"M","reliability":"M","overall_sentiment":"M"}},
+  {"i":1,"expected":{"interface_motion":"M","reliability":"M","overall_sentiment":"Z"}},
+  {"i":2,"expected":{"ui_design":"M","interface_motion":"X","usability":"M","overall_sentiment":"M"}},
+  {"i":3,"expected":{"ui_design":"P","interface_motion":"X","performance":"P","overall_sentiment":"P"}},
+  {"i":4,"expected":{"interface_motion":"X","reliability":"M","overall_sentiment":"M"}},
+  {"i":5,"expected":{"ui_design":"M","interface_motion":"X","overall_sentiment":"M"}},
+  {"i":6,"expected":{"ui_design":"P","interface_motion":"P","performance":"P","overall_sentiment":"Z"}},
+  {"i":7,"expected":{"interface_motion":"X","reliability":"M","usability":"M"}},
+  {"i":8,"expected":{"interface_motion":"M","reliability":"M","usability":"M","overall_sentiment":"M"}},
+  {"i":9,"expected":{"ui_design":"X","interface_motion":"X","usability":"P","overall_sentiment":"Z"}},
+  {"i":10,"expected":{"ui_design":"M","interface_motion":"X","reliability":"M","overall_sentiment":"M"}},
+  {"i":11,"expected":{"ui_design":"P","interface_motion":"P","overall_sentiment":"P"}},
+  {"i":12,"expected":{"ui_design":"P","interface_motion":"X","usability":"P","overall_sentiment":"P"}},
+  {"i":13,"expected":{"ui_design":"P","interface_motion":"X","usability":"P","overall_sentiment":"P"}},
+  {"i":14,"expected":{"interface_motion":"X","usability":"P","overall_sentiment":"P"}},
+  {"i":15,"expected":{"interface_motion":"X","reliability":"M"}},
+  {"i":16,"expected":{"ui_design":"P","interface_motion":"P","overall_sentiment":"P"}},
+  {"i":17,"expected":{"ui_design":"X","interface_motion":"X","performance":"X","usability":"M","overall_sentiment":"M"}}
+]

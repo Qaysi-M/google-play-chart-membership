@@ -1,0 +1,751 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots,statistics}
+
+% Main file for Mohammed's opening section. Compile from the project root,
+% from analysis/, or from the supplied ZIP with figures/ beside this file.
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+
+% --- FSU branding: header and footer only ---
+\definecolor{FSUGarnet}{RGB}{120,47,64}
+\definecolor{FSUGold}{RGB}{206,184,136}
+\definecolor{FSUBlack}{RGB}{44,42,41}
+% Neutral content; color identifies meaning rather than the university brand.
+\definecolor{Ink}{RGB}{24,24,27}
+\definecolor{Surface}{RGB}{248,249,250}
+\definecolor{Muted}{RGB}{107,114,128}
+\definecolor{Line}{RGB}{229,231,235}
+\definecolor{Success}{RGB}{22,128,76}
+\definecolor{Negative}{RGB}{194,65,59}
+\definecolor{InfoBlue}{RGB}{37,99,235}
+\definecolor{TrophyGold}{RGB}{180,125,20}
+
+% --- Beamer Theme Customization ---
+\usetheme{Boadilla}
+\usecolortheme{default}
+\setbeamercolor{palette primary}{bg=FSUGarnet,fg=white}
+\setbeamercolor{palette secondary}{bg=FSUGold,fg=FSUBlack}
+\setbeamercolor{palette tertiary}{bg=FSUBlack,fg=white}
+\setbeamercolor{structure}{fg=Ink}
+\setbeamercolor{title}{bg=white,fg=Ink}
+\setbeamercolor{frametitle}{bg=FSUGarnet,fg=white}
+\setbeamercolor{titlelike}{bg=FSUGarnet,fg=white}
+\setbeamercolor{normal text}{fg=Ink,bg=white}
+\setbeamercolor{block title}{bg=Surface,fg=Ink}
+\setbeamercolor{block body}{bg=Surface,fg=Ink}
+\setbeamercolor{stat}{bg=Surface,fg=Ink}
+\setbeamercolor{emphasis}{bg=Ink,fg=white}
+\setbeamercolor{author in head/foot}{bg=FSUGarnet,fg=white}
+\setbeamercolor{title in head/foot}{bg=FSUGold,fg=FSUBlack}
+\setbeamercolor{date in head/foot}{bg=FSUBlack,fg=white}
+\setbeamerfont{frametitle}{series=\bfseries,size=\Large}
+\setbeamerfont{block title}{series=\bfseries,size=\normalsize}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamersize{text margin left=.7cm,text margin right=.7cm}
+\setlength{\emergencystretch}{2em}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox{%
+  \begin{beamercolorbox}[wd=.57\paperwidth,ht=2.8ex,dp=1.1ex,leftskip=1em]{author in head/foot}
+    \tiny Yoav Noiman and Mohammed Qaysi \hspace{1em} | \hspace{1em} STA5168
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.30\paperwidth,ht=2.8ex,dp=1.1ex,center]{title in head/foot}
+    \tiny Google Play Store \enspace | \enspace FSU
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.13\paperwidth,ht=2.8ex,dp=1.1ex,center]{date in head/foot}
+    \tiny\insertframenumber\,/\,\inserttotalframenumber
+  \end{beamercolorbox}}}
+
+\graphicspath{{analysis/slides/figures/}{slides/figures/}{figures/}}
+\IfFileExists{analysis/slides/figures/slide_numbers.tex}
+  {\input{analysis/slides/figures/slide_numbers.tex}}
+  {\IfFileExists{slides/figures/slide_numbers.tex}
+    {\input{slides/figures/slide_numbers.tex}}
+    {\input{figures/slide_numbers.tex}}}
+
+\newcommand{\source}[1]{\par\vspace{1mm}{\fontsize{7}{8}\selectfont\color{Muted}#1\par}}
+\newcommand{\stat}[2]{\begin{beamercolorbox}[wd=\linewidth,sep=8pt,rounded=true]{stat}
+  \centering{\Large\bfseries\color{Ink}#1}\par\vspace{1mm}{\small #2}
+  \end{beamercolorbox}}
+\newcommand{\takeaway}[1]{\begin{beamercolorbox}[wd=\linewidth,sep=7pt,rounded=true]{stat}\small #1\end{beamercolorbox}}
+
+% Small vector icons for the feature cards.
+\tikzset{
+  featureicon/.style={draw=Ink,line width=1pt,line cap=round,line join=round},
+  pics/appgrid/.style={code={
+    \foreach \x in {-.22,.04} {\foreach \y in {-.22,.04} {
+      \draw[featureicon,rounded corners=.8pt] (\x,\y) rectangle ++(.18,.18);
+    }}
+  }},
+  pics/ratingstar/.style={code={
+    \draw[featureicon,draw=TrophyGold,fill=TrophyGold!8]
+      (0,.28)--(.08,.09)--(.28,.09)--(.12,-.04)--(.18,-.25)
+      --(0,-.12)--(-.18,-.25)--(-.12,-.04)--(-.28,.09)--(-.08,.09)--cycle;
+  }},
+  pics/money/.style={code={
+    \draw[featureicon,draw=Success] (0,0) circle (.25);
+    \node[text=Success,font=\scriptsize\bfseries,inner sep=0] at (0,0) {\$};
+  }},
+  pics/calendar/.style={code={
+    \draw[featureicon,rounded corners=1pt] (-.24,-.22) rectangle (.24,.22);
+    \draw[featureicon] (-.24,.07)--(.24,.07);
+    \draw[featureicon] (-.13,.15)--(-.13,.29) (.13,.15)--(.13,.29);
+    \draw[featureicon] (-.13,-.04)--(-.04,-.04) (.06,-.04)--(.15,-.04);
+  }},
+  pics/person/.style={code={
+    \draw[featureicon] (0,.12) circle (.12);
+    \draw[featureicon] (-.25,-.24).. controls (-.25,.04) and (.25,.04) ..(.25,-.24);
+  }},
+  pics/record/.style={code={
+    \draw[featureicon,rounded corners=1pt] (-.19,-.26) rectangle (.19,.26);
+    \foreach \y in {-.13,0,.13} {\draw[featureicon] (-.10,\y)--(.10,\y);}
+  }},
+  pics/target/.style={code={
+    \draw[featureicon] (0,0) circle (.25);
+    \draw[featureicon] (0,0) circle (.12);
+    \fill[Ink] (0,0) circle (.035);
+  }},
+  pics/phone/.style={code={
+    \draw[featureicon,rounded corners=1.5pt] (-.17,-.28) rectangle (.17,.28);
+    \draw[featureicon] (-.06,.19)--(.06,.19);
+    \fill[Ink] (0,-.20) circle (.025);
+  }},
+  pics/chat/.style={code={
+    \draw[featureicon,draw=InfoBlue,rounded corners=1pt]
+      (-.26,.19)--(.26,.19)--(.26,-.13)--(-.02,-.13)
+      --(-.15,-.26)--(-.15,-.13)--(-.26,-.13)--cycle;
+    \foreach \x in {-.12,0,.12} {\fill[InfoBlue] (\x,.03) circle (.018);}
+  }}
+}
+
+
+% --- Presentation Info ---
+\title[Google Play Store]{Google Play Store}
+\subtitle{What makes an app successful?}
+\author[Yoav Noiman and Mohammed Qaysi]{Yoav Noiman and Mohammed Qaysi}
+\institute[FSU]{Florida State University}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}{What do we see?}
+
+  \par{\small
+  The original AI-job dataset raised concerns about synthetic data.
+  \textcolor{gray}{($n=1{,}500$)}
+  \par}
+  \vspace{2mm}
+
+  \centering
+  \resizebox{.95\linewidth}{!}{%
+  \begin{tikzpicture}
+    \begin{groupplot}[
+      group style={
+        group size=2 by 2,
+        horizontal sep=2cm,
+        vertical sep=1.15cm
+      },
+      width=6.3cm,
+      height=3cm,
+      title style={font=\small\bfseries},
+      tick label style={font=\scriptsize},
+      label style={font=\scriptsize},
+      axis x line*=bottom,
+      axis y line*=left,
+      y axis line style={draw=none},
+      xmin=0, xmax=35,
+      xtick={0,10,20,30},
+      xticklabel={\pgfmathprintnumber{\tick}\%},
+      y dir=reverse,
+      ymin=.4, ymax=5.6,
+      xmajorgrids,
+      grid style={gray!15},
+      tick style={draw=none},
+      /pgf/number format/fixed,
+      /pgf/number format/precision=1
+    ]
+
+    % 1. Education: nearly equal category shares
+    \nextgroupplot[
+      title={Education},
+      ytick={1,2,3,4,5},
+      yticklabels={
+        Bootcamp/self-taught,
+        Associate's,
+        Bachelor's,
+        Master's,
+        PhD
+      }
+    ]
+    \addplot[
+      xbar, bar width=5pt,
+      fill=black!60, draw=none,
+      nodes near coords, point meta=x,
+      every node near coord/.append style={
+        font=\scriptsize, text=black
+      }
+    ] coordinates {
+      (19.8,1)
+      (19.7333,2)
+      (20.7333,3)
+      (21.0667,4)
+      (18.6667,5)
+    };
+    \addplot[black,dashed,thin]
+      coordinates {(20,.4) (20,5.6)};
+
+    % 2. Company size: nearly equal category shares
+    \nextgroupplot[
+      title={Company size},
+      ytick={1,2,3,4,5},
+      yticklabels={Startup,SME,Mid-size,Enterprise,Big Tech}
+    ]
+    \addplot[
+      xbar, bar width=5pt,
+      fill=black!60, draw=none,
+      nodes near coords, point meta=x,
+      every node near coord/.append style={
+        font=\scriptsize, text=black
+      }
+    ] coordinates {
+      (19.4667,1)
+      (20,2)
+      (20.8,3)
+      (19.8,4)
+      (19.9333,5)
+    };
+    \addplot[black,dashed,thin]
+      coordinates {(20,.4) (20,5.6)};
+
+    % 3. Experience labels: approximately 25% each
+    \nextgroupplot[
+      title={Experience level},
+      ymax=4.6,
+      ytick={1,2,3,4},
+      yticklabels={
+        Entry (0--2 yrs),
+        Mid (3--5 yrs),
+        Senior (6--9 yrs),
+        Lead (10+ yrs)
+      }
+    ]
+    \addplot[
+      xbar, bar width=6pt,
+      fill=black!60, draw=none,
+      nodes near coords, point meta=x,
+      every node near coord/.append style={
+        font=\scriptsize, text=black
+      }
+    ] coordinates {
+      (25.6667,1)
+      (24.6667,2)
+      (24.2667,3)
+      (25.4,4)
+    };
+    \addplot[black,dashed,thin]
+      coordinates {(25,.4) (25,4.6)};
+
+    % 4. Numeric experience barely changes across labels
+    \nextgroupplot[
+      title={Years of experience by level},
+      xmin=0, xmax=16,
+      xtick={0,5,10,15},
+      xticklabel={\pgfmathprintnumber{\tick}},
+      xlabel={Years of experience},
+      ymax=4.6,
+      ytick={1,2,3,4},
+      yticklabels={Entry,Mid,Senior,Lead},
+      boxplot/draw direction=x,
+      every axis plot/.append style={
+        draw=black, fill=black!15, mark size=1pt
+      }
+    ]
+
+    \addplot[boxplot prepared={
+      draw position=1,
+      lower whisker=1, lower quartile=4,
+      median=6, upper quartile=8, upper whisker=14
+    }] coordinates {};
+
+    \addplot[boxplot prepared={
+      draw position=2,
+      lower whisker=1, lower quartile=4,
+      median=6, upper quartile=8, upper whisker=13
+    }] coordinates {};
+
+    \addplot[boxplot prepared={
+      draw position=3,
+      lower whisker=1, lower quartile=4,
+      median=6, upper quartile=8, upper whisker=12
+    }] coordinates {};
+
+    \addplot[boxplot prepared={
+      draw position=4,
+      lower whisker=1, lower quartile=4,
+      median=6, upper quartile=8, upper whisker=14
+    }] coordinates {};
+
+    % Outliers in the Entry and Mid groups
+    \addplot[only marks,mark=*,mark size=1pt]
+      coordinates {(15,1) (15,2)};
+
+    \end{groupplot}
+  \end{tikzpicture}%
+  }
+
+  \par\vspace{1mm}
+  {\small
+  \textbf{Experience level vs. years:}
+  no detected association ($p=0.485$).
+  \par}
+
+
+
+\end{frame}
+
+% 1. Opening
+\begin{frame}{Google Play Store}
+  \centering
+  {\LARGE\bfseries What makes an app successful?\par}
+  \vspace{7mm}
+  {\normalsize Yoav Noiman and Mohammed Qaysi\par}
+  \vspace{3mm}
+  {\small Florida State University\par}
+  \vspace{2mm}
+  {\small\color{Muted}\today\par}
+  \vspace{8mm}
+  \begin{columns}[T,onlytextwidth]
+    \column{.31\textwidth}\stat{\AppN}{apps}
+    \column{.31\textwidth}\stat{\CategoryN}{categories}
+    \column{.31\textwidth}\stat{\AnalyzedN}{reviews analyzed}
+  \end{columns}
+  \source{Motivation, data collection, and feature construction \hfill Collection: October 2026}
+  \note{This opening section introduces the research question and construction of the dataset. EDA and modeling are intentionally left for the next presenter.}
+\end{frame}
+
+% 2. Motivation: the business context and three research questions.
+\begin{frame}{Motivation}
+  \par{\large Mobile applications are a major part of modern business.\par}
+  \vspace{5mm}
+  \textbf{We wanted to understand:}
+  \par\vspace{4mm}
+  \centering
+  \begin{tikzpicture}[x=1cm,y=1cm,
+      question/.style={anchor=north,align=center,text width=3.8cm,font=\normalsize},
+      icon/.style={draw=Ink,line width=1.3pt,line cap=round,line join=round}]
+    \foreach \x in {0,4.95,9.90} {
+      \draw[fill=white,draw=Line,rounded corners=4pt]
+        (\x,-.4) rectangle ++(4.5,3.65);
+    }
+    \fill[TrophyGold!9] (2.25,2.4) circle (.57);
+    \fill[Surface] (7.2,2.4) circle (.57);
+    \fill[InfoBlue!6] (12.15,2.4) circle (.57);
+    % Trophy: the success question.
+    \begin{scope}[shift={(2.25,2.42)},icon/.append style={draw=TrophyGold}]
+      \draw[icon,fill=TrophyGold!20] (-.27,.25)--(-.23,-.03)
+        .. controls (-.20,-.25) and (.20,-.25) .. (.23,-.03)
+        --(.27,.25)--cycle;
+      \draw[icon] (-.27,.17)--(-.43,.17)
+        .. controls (-.45,-.05) and (-.33,-.12) .. (-.20,-.11);
+      \draw[icon] (.27,.17)--(.43,.17)
+        .. controls (.45,-.05) and (.33,-.12) .. (.20,-.11);
+      \draw[icon] (0,-.20)--(0,-.39);
+      \draw[icon] (-.19,-.39)--(.19,-.39);
+    \end{scope}
+    % Four app tiles: shared app features.
+    \begin{scope}[shift={(7.2,2.4)}]
+      \foreach \x in {-.32,.08} {
+        \foreach \y in {-.32,.08} {
+          \draw[icon,fill=white,rounded corners=1.5pt]
+            (\x,\y) rectangle ++(.24,.24);
+        }
+      }
+    \end{scope}
+    % Speech bubble: users' priorities.
+    \begin{scope}[shift={(12.15,2.4)},icon/.append style={draw=InfoBlue}]
+      \draw[icon,fill=white,rounded corners=2pt]
+        (-.39,.27)--(.39,.27)--(.39,-.19)--(-.08,-.19)
+        --(-.25,-.35)--(-.25,-.19)--(-.39,-.19)--cycle;
+      \foreach \x in {-.19,0,.19} {
+        \fill[InfoBlue] (\x,.04) circle (.028);
+      }
+    \end{scope}
+    \node[question] at (2.25,1.5) {What makes an app\par\textbf{successful?}};
+    \node[question] at (7.2,1.5) {Which features are\par\textbf{common} among\par successful apps?};
+    \node[question] at (12.15,1.5) {Which features do\par\textbf{users care about?}};
+  \end{tikzpicture}
+  \note{Our study focuses on free-to-download Google Play apps. The next slide defines success as observed Top Free category-chart membership. These questions motivate an observational study of associations, not causal claims.}
+\end{frame}
+
+% 3. Agreed binary outcome: original blank chart labels are coded False.
+\begin{frame}{What counts as success?}
+  \begin{beamercolorbox}[wd=\linewidth,sep=8pt,rounded=true]{stat}
+    \large\textcolor{Success}{\textbf{Success}}\enspace$=$\enspace a place in the category's \textbf{Top Free chart}
+  \end{beamercolorbox}
+  \vspace{5mm}
+  \begin{columns}[c,onlytextwidth]
+    \column{.42\textwidth}
+    \begin{tikzpicture}[x=1cm,y=1cm,
+        cardtitle/.style={anchor=west,font=\normalsize\bfseries},
+        cardtext/.style={anchor=north west,align=left,text width=4.55cm,font=\small}]
+      \draw[fill=white,draw=Line,rounded corners=4pt]
+        (0,2.1) rectangle (6,4);
+      \draw[fill=white,draw=Line,rounded corners=4pt]
+        (0,0) rectangle (6,1.9);
+      \fill[Success] (.52,3.48) circle (.25);
+      \draw[white,line width=1.3pt,line cap=round,line join=round]
+        (.40,3.48)--(.49,3.39)--(.65,3.57);
+      \fill[Line] (.52,1.38) circle (.25);
+      \draw[Muted,line width=1.3pt,line cap=round]
+        (.41,1.38)--(.63,1.38);
+      \node[cardtitle,text=Ink] at (.98,3.48) {Charted};
+      \node[anchor=east,fill=Success,text=white,rounded corners=2pt,
+        inner sep=4pt,font=\fontsize{7}{8}\selectfont\bfseries]
+        at (5.7,3.48) {SUCCESS};
+      \node[cardtext] at (.98,3.05) {Listed in the category's\par saved Top Free chart.};
+      \node[cardtitle] at (.98,1.38) {Not charted};
+      \node[cardtext] at (.98,.95) {Not listed in the\par saved Top Free chart.};
+    \end{tikzpicture}
+    \column{.56\textwidth}
+    \includegraphics[width=\linewidth]{chart_labels.pdf}
+  \end{columns}
+  \source{Counts describe our collected sample. Chart membership refers to collection time.}
+  \note{Success is an operational measure of chart visibility, not revenue, profit, or long-term success. By agreement of Mohammed and Yoav, the analysis bundle recodes 2,003 originally blank chart labels to False. Charted means observed in the saved Top Free chart; not charted means not observed. This is an analysis coding decision, not verification of an unobserved rank. Original scraped records and chart snapshots are unchanged.}
+\end{frame}
+
+% 4. Collection workflow
+\begin{frame}{How we collected the data}
+  \centering
+  \begin{tikzpicture}[x=.995cm,y=1cm,
+      outline/.style={draw=Ink,line width=1.2pt,line cap=round,line join=round}]
+    \draw[draw=Line,fill=white,rounded corners=4pt] (0,0) rectangle (7.05,3.25);
+    \draw[draw=Line,fill=white,rounded corners=4pt] (7.55,0) rectangle (14.6,3.25);
+    \node[inner sep=0] at (3.525,2.02)
+      {\includegraphics[width=4.9cm]{us_storefront_map.pdf}};
+    \node[font=\normalsize\bfseries] at (3.525,.5) {U.S. storefront};
+    % A phone download paired with a zero-price tag.
+    \begin{scope}[shift={(10.65,1.92)}]
+      \draw[outline,fill=white,rounded corners=3pt] (-.48,-.77) rectangle (.48,1.03);
+      \draw[outline] (-.17,.85)--(.17,.85);
+      \draw[-{Stealth[length=2mm]},draw=Ink,line width=1.3pt] (0,.54)--(0,-.08);
+      \draw[outline] (-.22,-.12)--(-.22,-.27)--(.22,-.27)--(.22,-.12);
+      \draw[draw=Muted,line width=.65pt]
+        (.48,.55) .. controls (1.55,.95) and (1.85,.25) .. (1.60,.03);
+      \begin{scope}[shift={(1,-.25)},rotate=-10]
+        \draw[draw=Success,fill=Success!4,line width=1.2pt,rounded corners=2pt]
+          (-.72,.5)--(.52,.5)--(.88,.12)--(.52,-.27)--(-.72,-.27)--cycle;
+        \fill[white] (.55,.12) circle (.06);
+        \draw[draw=Success,line width=.7pt] (.55,.12) circle (.06);
+        \node[text=Success,font=\Large\bfseries] at (-.12,.12) {\$0};
+      \end{scope}
+    \end{scope}
+    \node[font=\normalsize\bfseries] at (11.075,.5) {Free-to-download apps};
+  \end{tikzpicture}
+  \par\vspace{4mm}
+  \begin{columns}[T,onlytextwidth]
+    \column{.48\textwidth}\stat{200}{target chart entries per category}
+    \column{.48\textwidth}\stat{1,000}{target total apps per category\textsuperscript{*}}
+  \end{columns}
+  \vspace{4mm}
+  \source{\textsuperscript{*}Charted apps are included in the total. The 1,000-app target applied to 31 categories; Art \& Design initially targeted 2,000.}
+  \note{Charts were requested first, up to 200 entries per category. Search plans used category terms and variants involving functions, regions, and language modifiers; all requests stayed on the U.S. storefront. Each query requested up to 250 results. New app IDs were screened and full listings checked for category and free upfront price. Selected exhausted plans were expanded with more query variants and previously collected app titles/developer names. Search stopped at the target, at the end of the query plan, or under the recorded time/yield policy. Eleven category runs recorded time-budget stops and one recorded a low-yield stop; this was not exhaustive exploration of the store. Most saved budget policies used 60 minutes and fewer than 50 new apps within a 15-minute window; one used a 10-app threshold. Runtime could exceed the threshold because it was checked between processing batches. App discovery was not random.}
+\end{frame}
+
+% 5. All categories; a collection overview, not outcome EDA.
+\begin{frame}{Collection coverage: all 32 categories}
+  \centering
+  \includegraphics[width=.99\linewidth,height=.73\paperheight,keepaspectratio]{category_coverage.pdf}
+  \source{Number of collected apps per category. Different discovery yields and run policies produce unequal category sizes.}
+  \note{These bars document the sample composition. They are not estimates of category population sizes or success probabilities. The gray bars include the 2,003 originally blank labels recoded to False in the analysis bundle.}
+\end{frame}
+
+% 6. Data shape and keys
+\begin{frame}{What does the raw data look like?}
+  \begin{columns}[T,onlytextwidth]
+    \column{.47\textwidth}
+    \begin{block}{App metadata \quad CSV}
+      \textbf{One row per app}\par\medskip
+      \footnotesize
+      \begin{tabular}{@{}ll@{}}
+        \toprule
+        Field & Example of stored information \\
+        \midrule
+        \texttt{app\_id} & Application identifier \\
+        \texttt{category} & Collection category \\
+        \texttt{score} & Store-reported star average \\
+        \texttt{permissions} & JSON object in a cell \\
+        \texttt{description} & Original listing text \\
+        \bottomrule
+      \end{tabular}
+      \par\medskip\small 57 columns, including provenance and review counts.
+    \end{block}
+    \column{.47\textwidth}
+    \begin{block}{Review records \quad JSON Lines}
+      \textbf{One object per review}\par\medskip
+      \footnotesize
+      \begin{tabular}{@{}ll@{}}
+        \toprule
+        Field & Stored information \\
+        \midrule
+        \texttt{app\_id} & Link to the app \\
+        \texttt{review\_id} & Review identifier \\
+        \texttt{collected\_at} & Collection timestamp \\
+        \texttt{review.content} & Original review text \\
+        \texttt{review.score} & Supplied review stars \\
+        \bottomrule
+      \end{tabular}
+      \par\medskip\small Also: dates, votes, versions, and developer replies.
+    \end{block}
+  \end{columns}
+  \vspace{2mm}
+  \centering\begin{tikzpicture}
+    \node[draw=Ink,fill=Surface,rounded corners,inner sep=8pt] (key) {\textbf{Join key:} \texttt{app\_id}};
+    \draw[-{Stealth},thick,Ink] (-4,0)--(key.west);
+    \draw[-{Stealth},thick,Ink] (key.east)--(4,0);
+  \end{tikzpicture}
+  \source{Schematic fields, not fabricated sample observations. Original response bodies and collection logs are preserved separately.}
+\end{frame}
+
+% 7. Metadata examples: full definitions stay in the dictionaries.
+\begin{frame}{App metadata features}
+  \par{\small\color{Muted}57 stored metadata fields\par}
+  \vspace{3mm}
+  \renewcommand{\arraystretch}{2.1}
+  \small
+  \begin{tabular}{@{}L{.19\linewidth}@{\hspace{.02\linewidth}}L{.65\linewidth}@{\hspace{.02\linewidth}}L{.12\linewidth}@{}}
+    \textbf{Identity} & App ID, name, category, developer, description & \textcolor{Muted}{+ 17 more} \\
+    \textbf{Popularity} & Star rating, rating count, install count, chart status & \textcolor{Muted}{+ 5 more} \\
+    \textbf{Monetization} & In-app purchases, advertising, upfront price, free flag & \textcolor{Muted}{+ 7 more} \\
+    \textbf{Release history} & Release date, last update, app version & \textcolor{Muted}{+ 1 more} \\
+    \textbf{Access} & Permissions, privacy policy, content rating & \textcolor{Muted}{+ 1 more} \\
+    \textbf{Collection} & Collection date, discovery route, retained review count & \textcolor{Muted}{+ 4 more}
+  \end{tabular}
+  \note{Every one of the 57 stored columns is assigned to exactly one display group: Identity 22 (5 shown, 17 more), Popularity 9 (4 shown, 5 more), Monetization 11 (4 shown, 7 more), Release history 4 (3 shown, 1 more), Access 4 (3 shown, 1 more), and Collection 7 (3 shown, 4 more). This displays 22 columns and leaves 35 unlisted. Counts refer to stored columns, including duplicate representations and empty source fields; they are not counts of independent predictors. Install count means minInstalls, the lower bound of the store's install band. The source comments column contains empty listing-level snippets, not the separately collected reviews. These are metadata examples, not a final model specification. IDs and chart status/rank are not predictors. Full definitions are in metadata_dictionary.csv.}
+  % Exact group membership behind the per-row counts (shown; additional):
+  % Identity: app_id title category developer description;
+  %   appId categories genre genreId descriptionHTML summary developerId
+  %   developerAddress developerEmail developerWebsite icon headerImage
+  %   screenshots video videoImage url comments.
+  % Popularity: score ratings minInstalls charted_top_200;
+  %   reviews installs realInstalls histogram observed_chart_rank.
+  % Monetization: offersIAP containsAds price free;
+  %   adSupported currency inAppProductPrice originalPrice sale saleText saleTime.
+  % Release history: released updated version; lastUpdatedOn.
+  % Access: permissions privacyPolicy contentRating; contentRatingDescription.
+  % Collection: collected_at discovery retained_review_count;
+  %   collected_review_count archived_review_count source_run chart_collected_at.
+\end{frame}
+
+% 8. Sampling and review topics in one compact overview.
+\begin{frame}{Extracted app review features}
+  \par{\small\color{Muted}14 features from up to 200 random reviews per app\par}
+  \vspace{3mm}
+  \renewcommand{\arraystretch}{2.1}\small
+  \begin{tabular}{@{}L{.25\linewidth}@{\hspace{.02\linewidth}}L{.59\linewidth}@{\hspace{.02\linewidth}}L{.12\linewidth}@{}}
+    \textbf{Quality} & Core task quality, reliability & \textcolor{Muted}{+ 1 more} \\
+    \textbf{Interface \& access} & Usability, UI design, interface motion & \textcolor{Muted}{+ 1 more} \\
+    \textbf{Cost \& trust} & Pricing/paywalls, advertising & \textcolor{Muted}{+ 1 more} \\
+    \textbf{Content \& support} & Content relevance, support & \textcolor{Muted}{+ 1 more} \\
+    \textbf{Overall sentiment} & Overall opinion in review text &
+  \end{tabular}
+  \note{The cap is 200 uniformly sampled retained reviews per app, not a fixed denominator for each feature. The source corpus retains up to 5,000 reviews per app. All retained reviews are used if fewer than 200 are available. There are 13 topic features plus overall sentiment. Quality has 3 fields (2 shown, performance unlisted); Interface and access has 4 (3 shown, account_access unlisted); Cost and trust has 3 (2 shown, billing_trust unlisted); Content and support has 3 (2 shown, notifications_engagement unlisted). Overall sentiment is the single field in its row, with nothing additional to count. All 14 features are accounted for exactly once: 10 displayed and 4 unlisted. Interface motion refers to fluid scrolling, transitions, and gesture animation. Overall sentiment is independent of the review's stars.}
+  % Exact review feature membership (shown; additional):
+  % Quality: core_task_quality reliability; performance.
+  % Interface and access: usability ui_design interface_motion; account_access.
+  % Cost and trust: pricing_paywalls advertising; billing_trust.
+  % Content and support: content_relevance support; notifications_engagement.
+  % Overall sentiment: overall_sentiment; no additional fields.
+\end{frame}
+
+% 9. Review coding and app-level aggregation combined into one visual.
+\begin{frame}{From review text to app scores}
+  \par{\small\color{Muted}GPT-6 Luna labels each review; we average the labels by app and feature.\par}
+  \vspace{5mm}
+  \centering
+  \begin{tikzpicture}[x=.995cm,y=1cm,
+      stephead/.style={font=\normalsize\bfseries,anchor=north},
+      steptext/.style={font=\small,align=center,text width=3.7cm,anchor=north},
+      flow/.style={-{Stealth[length=2mm]},draw=Muted,thick}]
+    \foreach \x in {0,5,10} {
+      \draw[draw=Line,fill=white,rounded corners=4pt] (\x,0) rectangle ++(4.5,2.85);
+    }
+    \node[stephead] at (2.25,2.55) {Review text};
+    \node[steptext] at (2.25,1.91) {``Easy to use,\par but it crashes.''};
+    \node[font=\scriptsize,text=Muted] at (2.25,.48) {Illustrative example};
+    \node[stephead] at (7.25,2.55) {Topic labels};
+    \node[steptext] at (7.25,1.91) {Usability: \textcolor{Success}{$+1$}\par\smallskip Reliability: \textcolor{Negative}{$-1$}};
+    \node[stephead] at (12.25,2.55) {Average per app};
+    \node[font=\Large\bfseries] at (12.25,1.54) {14 scores};
+    \node[steptext] at (12.25,1.13) {one per feature\par ranging from $-1$ to $+1$};
+    \draw[flow] (4.5,1.43)--(5,1.43);
+    \draw[flow] (9.5,1.43)--(10,1.43);
+  \end{tikzpicture}
+  \par\vspace{5mm}
+  {\small\textbf{Review labels:}\quad
+    \textcolor{Success}{+1 positive}\quad
+    \textcolor{Muted}{0 otherwise}\quad
+    \textcolor{Negative}{$-1$ negative}\par}
+  \note{The sentence is illustrative, not an observed review. Under the agreed analysis convention, positive opinions are +1, negative opinions are -1, and mixed/neutral, unmentioned, or unclear topics are 0. A feature with no assessable opinions is also assigned 0 for analysis. Zero can therefore reflect no clear opinion, a mixed/neutral opinion, or opposing opinions that balance. This presentation edit does not recode any stored labels or scores. The model saw review text only, without stars or chart membership. Per-review labels, support counts, and provenance remain saved. Exact duplicate texts reuse one judgment, but each original selected review contributes separately. Pilot checks were not an independent accuracy estimate.}
+\end{frame}
+
+% 10. A minimal transition to the other presenter's EDA.
+\begin{frame}[c]{Data collection}
+  \centering
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \draw[Success,line width=1.2pt] (0,0) circle (.53);
+    \draw[Success,line width=1.8pt,line cap=round,line join=round]
+      (-.24,0)--(-.06,-.18)--(.27,.19);
+  \end{tikzpicture}
+  \par\vspace{5mm}
+  {\LARGE\bfseries Data collection complete\par}
+  \vspace{4mm}
+  {\large\color{Muted}Next: exploratory data analysis\par}
+\end{frame}
+
+% ------------------------------------------------------------
+% TEAMMATE CONTINUATION
+% Insert the other presenter's EDA and any completed model results
+% here, so they precede the future-work slide below.
+% Example: \input{eda_and_models.tex}
+% ------------------------------------------------------------
+
+\begin{frame}{EDA}
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Content Rating.png}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Real Installs Logged.png}
+    \end{minipage}
+\end{figure}
+\end{frame}
+
+\begin{frame}{EDA2}
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Rating Logged.png}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Reviews Logged.png}
+    \end{minipage}
+\end{figure}
+\end{frame}
+
+\begin{frame}{EDA3}
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Score.png}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Core Task Quality.png}
+    \end{minipage}
+\end{figure}
+\end{frame}
+
+\begin{frame}{Logistic Regression}
+    \begin{itemize}
+        \item We are currently including the variables of genre, content rating, 
+    real installs, ratings, reviews, score, and review features.
+        \item We then ran a forward and backward selection.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Logistic Regression 2}
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Selection.png}
+\end{figure}
+    \begin{itemize}
+        \item We found the majority of our variables to be significant.
+        \item However, the variables of notifications engagement and ui design weren't significant.
+        \item We decided to continue with our full model and then took a random 80/20 split to build a training and testing set.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Logistic Regression Results}
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.9\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Stats.png}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{ROC.png}
+    \end{minipage}
+\end{figure}
+\end{frame}
+
+\begin{frame}{Logistic Regression Results by Genre}
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.3\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{F1_genre.png}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.3\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Recall_genre.png}
+    \end{minipage}
+        \hfill
+    \begin{minipage}{0.3\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Accuracy_genre.png}
+    \end{minipage}  
+\end{figure}
+    \begin{itemize}
+        \item We will potentially need a different model for each category.
+    \end{itemize}
+\end{frame}
+
+% 11. Proposed work after EDA; no fitted models or results are claimed.
+\begin{frame}{What's next?}
+  \par{\small\color{Muted}After EDA: predict whether an app is charted.\par}
+  \vspace{5mm}
+  \centering
+  \begin{tikzpicture}[x=.995cm,y=1cm,
+      planhead/.style={font=\normalsize\bfseries,anchor=north},
+      plantext/.style={font=\small,align=center,text width=3.85cm,anchor=north},
+      planflow/.style={-{Stealth[length=2mm]},draw=Muted,thick}]
+    \foreach \x in {0,5,10} {
+      \draw[draw=Line,fill=white,rounded corners=4pt] (\x,0) rectangle ++(4.5,3.15);
+    }
+    \node[planhead] at (2.25,2.78) {Check correlations};
+    \node[plantext] at (2.25,2.04) {Inspect the\par correlation matrix.\par\medskip Remove redundant\par features.};
+    \node[planhead] at (7.25,2.78) {Optional selection};
+    \node[plantext] at (7.25,2.04) {\textbf{PCA:} reduce dimensions.\par\medskip\textbf{AIC:} select\par regression models.};
+    \node[planhead] at (12.25,2.78) {Compare models};
+    \node[plantext] at (12.25,2.04) {Our logistic regression\par\smallskip Random forest\par\smallskip Support vector\par machine (SVM)};
+    \draw[planflow] (4.5,1.58)--(5,1.58);
+    \draw[planflow] (9.5,1.58)--(10,1.58);
+  \end{tikzpicture}
+  \par\vspace{5mm}
+  {\small\color{Muted}Tune with cross-validation; evaluate on held-out apps.\par}
+  \note{These are proposed steps after EDA, not completed analyses. The prediction target is charted_top_200. Correlations will help identify redundant numerical predictors; which predictors to retain will depend on interpretability and validation. A large sample does not automatically eliminate redundancy or overfitting. PCA is optional dimension reduction and combines predictors into components. AIC is a model-selection criterion for candidate likelihood-based regression models, not a dimension-reduction algorithm or a generic tuning criterion for random forest or SVM. Our original logistic regression is the baseline for comparison with random forest and SVM. Compare all candidates using cross-validation and a separate test set. Fit imputation, encoding, scaling, feature selection, and any PCA within training folds. Exclude identifiers, chart rank, and other fields that reveal the outcome from predictors.}
+\end{frame}
+
+% Add the team's closing/thank-you frame below, if desired.
+\end{document}

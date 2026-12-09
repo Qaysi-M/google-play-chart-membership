@@ -1,0 +1,13 @@
+{
+  "country": "us",
+  "language": "en",
+  "apps_per_category": 10,
+  "review_pages_per_app": 2,
+  "reviews_per_page": 200,
+  "request_delay_seconds": 2,
+  "categories": {
+    "PRODUCTIVITY": ["task planner", "notes organizer", "calendar reminders"],
+    "HEALTH_AND_FITNESS": ["workout tracker", "fitness walking", "nutrition diary"],
+    "EDUCATION": ["language learning", "math learning", "study flashcards"]
+  }
+}

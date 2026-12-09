@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore the collected Google Play dataset: all categories, every app, and a consistent 5,000-review limit.">
+  <title>Play Store Observatory — Dataset explorer</title>
+  <link rel="stylesheet" href="dashboard.css">
+  <script src="dataset.js" defer></script>
+  <script src="dashboard.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <aside class="sidebar" aria-label="Dataset navigation">
+    <a class="brand" href="#overview" aria-label="Observatory overview">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>Play Store<br><strong>Observatory</strong></span>
+    </a>
+    <div class="sidebar-caption">THE COLLECTION</div>
+    <nav>
+      <a class="nav-link active" href="#overview"><span class="nav-icon">◫</span>Overview</a>
+      <a class="nav-link" href="#categories"><span class="nav-icon">▦</span>Categories<span class="nav-count">32</span></a>
+      <a class="nav-link" href="#apps"><span class="nav-icon">⌕</span>Explore apps</a>
+      <a class="nav-link" href="#downloads"><span class="nav-icon">↓</span>Download data</a>
+    </nav>
+    <div class="sidebar-note"><span class="status-dot"></span> Source values preserved<p>One consistent review limit.<br>The original collection stays intact.</p></div>
+    <div class="sidebar-bottom"><span class="eyebrow">STA 5168 · DATA COLLECTION</span><p>Release <span id="release-number">01</span><br><span id="release-date">October 2026</span></p></div>
+  </aside>
+  <main id="main" class="main">
+    <header class="topline"><span>Dataset explorer <span class="crumb">/</span> Google Play</span><span class="verified"><span class="status-dot"></span>Verified export</span></header>
+    <section id="overview" class="overview section-anchor">
+      <div class="hero-copy">
+        <div class="eyebrow">U.S. STOREFRONT <span class="dot-separator">·</span> ENGLISH REQUESTS</div>
+        <h1>Your collection,<br><span>ready to explore.</span></h1>
+        <p class="hero-description">Every category in one place. Original app features, connected reviews, and a consistent limit across the dataset.</p>
+        <div class="hero-actions"><a class="button primary" href="#apps">Explore the apps <span aria-hidden="true">↗</span></a><a class="text-link" href="#downloads">Get the dataset <span aria-hidden="true">↓</span></a></div>
+      </div>
+      <div class="cap-card">
+        <div class="cap-top"><span class="eyebrow">THE REVIEW LIMIT</span><span class="cap-symbol" aria-hidden="true">↳</span></div>
+        <div class="cap-number">5,000<span>per app</span></div>
+        <p>The newest collected reviews.<br>Fewer collected? Keep them all.</p>
+        <div class="cap-rule"></div><div class="cap-foot"><span class="small-check" aria-hidden="true">✓</span> Excess reviews archived, never discarded.</div>
+      </div>
+    </section>
+    <section class="metrics" aria-label="Collection totals">
+      <article class="metric-card"><div class="metric-label">Apps in the dataset <span class="metric-icon" aria-hidden="true">▦</span></div><div class="metric-number" id="metric-apps">—</div><p>Across <strong>32</strong> categories · all app features retained</p></article>
+      <article class="metric-card"><div class="metric-label">Reviews in this version <span class="metric-icon" aria-hidden="true">≋</span></div><div class="metric-number" id="metric-reviews">—</div><p>Up to 5,000 per app · linked by app ID</p></article>
+      <article class="metric-card"><div class="metric-label">Reviews saved separately <span class="metric-icon" aria-hidden="true">↗</span></div><div class="metric-number" id="metric-archived">—</div><p>Excess records preserved in the archive</p></article>
+    </section>
+    <div class="overview-panels">
+      <section class="panel collection-flow" aria-labelledby="flow-title">
+        <div class="panel-heading"><h2 id="flow-title">The full collection, accounted for.</h2><span class="subtle-tag">No records discarded</span></div>
+        <div class="flow-total"><strong id="source-count">—</strong><span>reviews originally collected</span></div>
+        <div class="split-bar" role="img" id="split-bar" aria-label="Retained and archived reviews"><span id="retained-bar"></span><span id="archived-bar"></span></div>
+        <div class="flow-legend"><div><span class="legend-dot retained"></span><span>In this version</span><strong id="retained-share">—</strong></div><div><span class="legend-dot archived"></span><span>In the archive</span><strong id="archived-share">—</strong></div></div>
+      </section>
+      <section class="panel distribution" aria-labelledby="distribution-title">
+        <div class="panel-heading"><h2 id="distribution-title">Reviews per app</h2><span class="muted">After the cap</span></div>
+        <div id="distribution-chart" class="distribution-chart"></div>
+      </section>
+    </div>
+    <section id="categories" class="section-anchor data-section">
+      <div class="section-heading"><div><div class="eyebrow">01 / CATEGORY COVERAGE</div><h2>All 32. Side by side.</h2><p>Compare the collected apps and the review counts in this version.</p></div><label class="compact-search"><span aria-hidden="true">⌕</span><span class="sr-only">Search categories</span><input id="category-search" type="search" placeholder="Find a category…"></label></div>
+      <div class="panel category-panel"><div class="table-scroll category-scroll"><table class="category-table"><thead><tr><th scope="col">Category</th><th scope="col">Apps</th><th scope="col">Retained reviews</th><th scope="col">Archived</th><th scope="col">Chart snapshot</th><th scope="col"><span class="sr-only">Explore</span></th></tr></thead><tbody id="category-rows"></tbody></table></div><div class="table-foot"><span id="category-count">32 categories</span><span>Chart depth reflects the original response.</span></div></div>
+    </section>
+    <section id="apps" class="section-anchor data-section">
+      <div class="section-heading"><div><div class="eyebrow">02 / APP EXPLORER</div><h2>Find an app. Open its record.</h2><p>Search by name, developer, or app ID. Select an app name to see its collected features.</p></div><button id="clear-filters" class="button quiet" type="button">Reset filters</button></div>
+      <div class="panel app-panel">
+        <div class="filters"><label class="app-search"><span aria-hidden="true">⌕</span><span class="sr-only">Search apps, developers, or IDs</span><input id="app-search" type="search" placeholder="Search apps, developers, or IDs…" autocomplete="off"></label><label><span class="sr-only">Filter by category</span><select id="category-filter"><option value="">All categories</option></select></label><label><span class="sr-only">Filter by chart membership</span><select id="chart-filter"><option value="">Any chart status</option><option value="charted">Charted</option><option value="outside">Outside top 200</option><option value="unknown">Unknown membership</option></select></label><label><span class="sr-only">Sort apps</span><select id="sort-filter"><option value="retained">Most retained reviews</option><option value="collected">Most collected reviews</option><option value="title">App name A–Z</option><option value="score">Highest store rating</option></select></label></div>
+        <div class="result-strip"><span id="app-result-count" aria-live="polite">Loading apps…</span><label class="trimmed-toggle"><input type="checkbox" id="trimmed-only"><span>Only apps with archived reviews</span></label></div>
+        <div class="table-scroll"><table class="app-table"><thead><tr><th scope="col">App / developer</th><th scope="col">Category</th><th scope="col">Store rating</th><th scope="col">Chart</th><th scope="col">Retained reviews</th><th scope="col">Archived</th></tr></thead><tbody id="app-rows"></tbody></table></div>
+        <div id="empty-state" class="empty-state" hidden><span aria-hidden="true">⌕</span><h3>No apps match these filters.</h3><p>Try another name, category, or chart status.</p><button id="empty-reset" class="button quiet" type="button">Reset filters</button></div>
+        <div class="pagination"><span id="page-label"></span><div><button id="previous-page" class="page-button" type="button" aria-label="Previous page">←</button><span id="page-number"></span><button id="next-page" class="page-button" type="button" aria-label="Next page">→</button></div></div>
+      </div>
+      <p class="context-note"><span aria-hidden="true">ⓘ</span> “Unknown membership” means the chart returned fewer than 200 entries and the app was not in that snapshot. Store ratings and missing values are shown as collected.</p>
+    </section>
+    <section id="downloads" class="section-anchor data-section">
+      <div class="section-heading"><div><div class="eyebrow">03 / YOUR FILES</div><h2>Two files. One connected dataset.</h2><p>Join the app features and reviews using <code>app_id</code>. The original collection remains available separately.</p></div><span class="subtle-tag">UTF-8 · version 1</span></div>
+      <div class="download-grid">
+        <a class="download-card" id="apps-download" download><span class="file-icon">CSV</span><div><h3>All app features <span aria-hidden="true">↗</span></h3><p>One row per app. Original fields, chart membership, and separate review counts.</p><span class="file-meta" id="apps-file-meta"></span></div></a>
+        <a class="download-card" id="reviews-download" download><span class="file-icon teal">JSONL</span><div><h3>Capped reviews <span aria-hidden="true">↗</span></h3><p>One review per line, including its text, rating, dates, reply, and app ID.</p><span class="file-meta" id="reviews-file-meta"></span></div></a>
+      </div>
+      <div class="archive-strip"><div><span class="archive-icon" aria-hidden="true">▤</span><div><strong>The remaining reviews are safe.</strong><p id="archive-description">The excess records are kept in a separate compressed archive.</p></div></div><a id="archive-download" class="text-link" download>Download archive <span aria-hidden="true">↓</span></a></div>
+      <div class="method-grid"><div><h3>What “newest” means</h3><p>Selection uses the stored review date. Missing or unparseable dates sort last; ties use the review ID. The review values themselves are never changed.</p></div><div><h3>What stays original</h3><p>App features, review payloads, missing values, chart ranks, and short chart snapshots. This release organizes and caps the collection; it does not clean it.</p></div><div><h3>Read the release details</h3><p><a id="readme-link">File guide & reading examples ↗</a><br><a id="manifest-link">Provenance & file checksums ↗</a><br><a id="validation-link">Export verification ↗</a></p></div></div>
+    </section>
+    <footer class="footer"><span>Play Store Observatory <span class="dot-separator">·</span> STA 5168</span><span id="footer-stamp">Collected data. Preserved faithfully.</span></footer>
+  </main>
+  <dialog id="app-dialog" class="app-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-top"><span class="eyebrow">APP RECORD</span><button id="close-dialog" class="close-button" type="button" aria-label="Close app record">×</button></div>
+    <div id="dialog-body"></div>
+  </dialog>
+  <noscript><div class="noscript">Enable JavaScript to browse the dataset. The combined exports are in data/processed/play_store_capped_5000/v1/.</div></noscript>
+</body>
+</html>

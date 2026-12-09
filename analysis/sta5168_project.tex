@@ -1,0 +1,346 @@
+\documentclass{article}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{float}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em} % Allow long variable names to wrap cleanly.
+
+\title{STA5168 - Project}
+\author{Mohammed}
+\date{October 2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+
+This project assembles a dataset of Google Play applications to study how
+app characteristics and reported user experiences vary across categories.
+The dataset combines structured information from app listings with features
+extracted from written user reviews. Listing information describes attributes
+such as an app's category, rating, installation count, pricing, and chart
+membership. Reviews provide additional information about experiences such
+as ease of use, reliability, advertising, and interface design that a single
+star rating may not capture.
+
+The app is the primary unit of analysis. The final dataset includes
+28,856 distinct apps across 32 categories. Each app has a metadata record
+and a corresponding record of review-derived feature scores, linked through
+a unique application identifier. Individual review analyses are also saved
+so that the app-level summaries can be traced back to their underlying
+review records.
+
+The purpose of this stage is to establish a documented dataset for subsequent
+statistical analysis. The data support examining associations among app
+characteristics, chart visibility, and reported user experience. Because
+the apps were discovered through charts and searches, and reviews were
+written by self-selected users, the dataset is observational and is not a
+random sample of all apps or all app users.
+
+\section{Data Collection}
+
+\subsection{Data source and app selection}
+
+Data were collected from Google Play during October 2026 using automated
+scripts built around the Python and Node.js \texttt{google-play-scraper}
+packages. Requests specified the United States storefront and English as
+the requested language. These settings describe the requested store pages;
+they do not establish a reviewer's country or guarantee that every returned
+review is written in English.
+
+For each category, the collector first requested a Top Free chart snapshot
+and recorded the returned apps in their observed order. It then used
+recorded, category-specific search queries to discover additional apps.
+Candidate apps were checked against their full listings and accepted when
+they belonged to the intended category and had a free upfront price.
+Free apps could still contain advertising, subscriptions, or in-app
+purchases. Duplicate app identifiers were excluded.
+
+Collection targets and stopping policies varied across runs. Search
+discovery was subject to the recorded query plans and, in later runs,
+time and yield limits. Consequently, categories contain different numbers
+of apps. Some chart requests also returned fewer than 200 entries; the
+returned observations were preserved without inventing additional ranks.
+
+Chart membership is represented by \texttt{charted\_top\_200}. In the
+analysis bundle, an app observed in its category's saved Top Free chart
+is marked \texttt{True}; all other apps are marked \texttt{False}.
+By agreement of the project authors, the 2,003 labels that were blank
+in the original export were recoded to \texttt{False}. The analysis
+therefore includes 6,013 charted and 22,843 not-charted apps, with no
+missing chart labels. This is an analysis coding decision; it does not
+infer missing ranks or alter the original scraped records. The fields
+\texttt{observed\_chart\_rank} and \texttt{chart\_collected\_at} record
+the observed position and capture time. These variables describe the
+recorded snapshot, rather than an app's current chart position.
+
+\subsection{Review collection and preservation}
+
+For each accepted app, the collector requested review pages in newest-first
+order and followed the continuation tokens returned by the source.
+Collection stopped when the applicable review cap was reached or the
+endpoint returned no further continuation token. The absence of another
+token was treated as the end of the accessible response sequence, not as
+proof that every review worldwide had been obtained.
+
+The scripts saved original responses, collection timestamps, and pagination
+information. Intermediate SQLite databases stored app records, review
+records, and collection checkpoints. Reviews were deduplicated by review
+identifier within each app. Failed requests were logged and retried using
+saved checkpoints; request pacing and backoff were used when the service
+returned rate-limit or temporary-error responses.
+
+Earlier runs used different review caps, and some collected more than
+5,000 reviews per app. A consistent release was therefore created by
+retaining at most the newest 5,000 \emph{collected} reviews for each app.
+Selection used the stored review timestamp, with missing or unparseable
+dates placed last and ties resolved by review identifier. Excess reviews
+were moved to a separate compressed archive. The original collection
+files were left unchanged.
+
+\begin{table}[htbp]
+\centering
+\caption{Size of the collected data and the review-analysis sample.}
+\label{tab:data-size}
+\begin{tabular}{lr}
+\toprule
+Quantity & Count \\
+\midrule
+Distinct apps & 28,856 \\
+App categories & 32 \\
+Collected review records before the release cap & 52,267,632 \\
+Reviews retained under the 5,000-per-app cap & 30,375,544 \\
+Excess reviews preserved in the archive & 21,892,088 \\
+Apps with at least one retained review & 25,000 \\
+Apps with no retained reviews & 3,856 \\
+Reviews selected for feature extraction & 2,846,364 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Source-provided missing values, empty lists, and unusual returned values,
+including zero-star review records, were preserved for later assessment.
+These source characteristics were distinguished from scraping failures.
+Validation checked identifiers, count reconciliation, review-cap compliance,
+and agreement between saved records and exported files.
+
+\subsection{Structure of the raw data}
+
+The original responses and collection logs are stored under
+\path{data/raw/play_store/}. The consolidated capped release separates
+app metadata from individual reviews. Its \texttt{apps.csv} file has one
+row per app and 57 columns: 51 original exported app fields and six
+additional identifier, provenance, and review-count fields. Descriptions
+can contain line breaks, while lists and objects, such as screenshots
+and permissions, are stored as JSON strings inside CSV cells.
+
+The \texttt{reviews.jsonl} file contains one review object per line.
+Each object includes the app identifier, review identifier, collection
+timestamp, and the original review fields. The following abbreviated
+example illustrates the structure; the identifiers and text are placeholders,
+and indentation is added for readability:
+
+\begin{verbatim}
+{
+  "app_id": "<application ID>",
+  "review_id": "<review ID>",
+  "collected_at": "<collection timestamp>",
+  "review": {
+    "content": "<review text>",
+    "score": 5,
+    "at": "<review timestamp>",
+    "replyContent": null
+  }
+}
+\end{verbatim}
+
+\begin{flushleft}
+Additional review fields include \texttt{reviewId}, \texttt{userName},
+\texttt{userImage}, \texttt{thumbsUpCount},
+\texttt{reviewCreatedVersion}, \texttt{repliedAt}, and
+\texttt{appVersion}. Thus, the review records preserve written feedback,
+the supplied star score, dates, helpfulness votes, version information,
+and developer replies when available. Reviews link to app metadata through
+\texttt{app\_id}.
+\end{flushleft}
+
+\subsection{App metadata features}
+
+The metadata table retains the following groups of variables. These are
+recorded listing attributes and collection information; they are separate
+from the model-derived review scores.
+
+\begin{itemize}
+    \raggedright
+    \item \textbf{Identifiers and provenance:}
+    \texttt{app\_id}, \texttt{appId}, \texttt{category},
+    \texttt{source\_run}, \texttt{collected\_at}, and
+    \texttt{discovery}. These identify the app, its collection category,
+    and how and when it was discovered.
+
+    \item \textbf{Chart information:}
+    \texttt{charted\_top\_200}, \texttt{observed\_chart\_rank}, and
+    \texttt{chart\_collected\_at} describe membership and position in
+    the captured category chart.
+
+    \item \textbf{Listing descriptions and versions:}
+    \texttt{title}, \texttt{summary}, \texttt{description},
+    \texttt{descriptionHTML}, \texttt{genre}, \texttt{genreId},
+    \texttt{categories}, \texttt{contentRating},
+    \texttt{contentRatingDescription}, \texttt{released},
+    \texttt{lastUpdatedOn}, \texttt{updated}, and \texttt{version}.
+    The numeric \texttt{updated} field is a Unix timestamp in seconds;
+    the corresponding display date is retained separately.
+
+    \item \textbf{Ratings and installations:}
+    \texttt{score}, \texttt{ratings}, \texttt{reviews},
+    \texttt{histogram}, \texttt{installs}, \texttt{minInstalls}, and
+    \texttt{realInstalls}. These retain the store-reported rating score,
+    rating and review counts, star histogram, and installation fields.
+    The \texttt{reviews} field is a store-reported count, not the number
+    of review records collected or analyzed.
+
+    \item \textbf{Pricing and monetization:}
+    \texttt{price}, \texttt{free}, \texttt{currency},
+    \texttt{offersIAP}, \texttt{inAppProductPrice},
+    \texttt{adSupported}, \texttt{containsAds}, \texttt{sale},
+    \texttt{saleText}, \texttt{saleTime}, and \texttt{originalPrice}.
+    These distinguish the upfront app price from in-app purchases,
+    advertising, and any returned sale information.
+
+    \item \textbf{Developer information and permissions:}
+    \texttt{developer}, \texttt{developerId},
+    \texttt{developerEmail}, \texttt{developerWebsite},
+    \texttt{developerAddress}, \texttt{privacyPolicy}, and
+    \texttt{permissions}. These preserve listing contact information,
+    policy links, and returned permission descriptions.
+
+    \item \textbf{Media and listing links:}
+    \texttt{icon}, \texttt{headerImage}, \texttt{screenshots},
+    \texttt{video}, \texttt{videoImage}, and \texttt{url}.
+    Media are represented by links rather than downloaded image or
+    video files.
+
+    \item \textbf{Review inventory and listing snippets:}
+    \texttt{collected\_review\_count},
+    \texttt{retained\_review\_count},
+    \texttt{archived\_review\_count}, and \texttt{comments}.
+    The three counts reconcile the collected, retained, and archived
+    review records. The metadata scraper's \texttt{comments} field is
+    an empty list for every app in this release; the collected review
+    text is stored separately.
+\end{itemize}
+
+\subsection{Features extracted from review text}
+
+To make text analysis computationally manageable, a simple random sample
+without replacement of up to 200 retained reviews was selected for each
+app using R with seed 51682026. All retained reviews were used when an
+app had fewer than 200. This produced 2,846,364 selected review records.
+Sampling was independent of review text and star ratings. The nested
+25-, 50-, 100-, and 200-review stages reused earlier selections and saved
+analyses rather than redrawing or relabeling the earlier samples.
+
+The selected texts were labeled using GPT-6 Luna with fixed instructions
+covering 13 topics and overall text sentiment, shown in
+Table~\ref{tab:review-features}. The model received review text without
+star ratings, app-level ratings, or chart membership. Exactly identical
+texts reused a saved judgment, reducing the number of distinct texts
+requiring analysis to 2,050,592. Each original selected review still
+contributed separately to its app's aggregate scores.
+
+\begin{table}[htbp]
+\centering
+\caption{Review-derived app features and their intended meanings.}
+\label{tab:review-features}
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}p{0.34\textwidth}p{0.62\textwidth}@{}}
+\toprule
+Feature & Opinion being measured \\
+\midrule
+\texttt{core\_task\_quality} & Usefulness, outcomes, and quality of the app's main function. \\
+\texttt{usability} & Ease of use, navigation, clarity, and manual effort. \\
+\texttt{reliability} & Crashes, malfunction, saving or recovery, and lost work. \\
+\texttt{performance} & Loading speed, responsiveness, lag, and resource use. \\
+\texttt{pricing\_paywalls} & Affordability, value, subscriptions, and paid access restrictions. \\
+\texttt{advertising} & Ad frequency, interruptions, closing ads, and rewarded ads. \\
+\texttt{notifications\_engagement} & Reminders, notifications, motivation, streaks, and gamification. \\
+\texttt{account\_access} & Registration, login, recovery, linked accounts, and restrictions. \\
+\texttt{support} & Reported support interactions, responsiveness, and resolution. \\
+\texttt{billing\_trust} & Charges, monetary transparency, redemption, and expressed distrust. \\
+\texttt{content\_relevance} & Selection, relevance, breadth, and availability of content or tools. \\
+\texttt{ui\_design} & Interface appearance, colors, typography, icons, and visual layout. \\
+\texttt{interface\_motion} & Fluid or stuttering scrolling, transitions, and interface animations. \\
+\texttt{overall\_sentiment} & Overall opinion expressed in the text, independently of stars. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For each review, an assessable opinion was coded as positive ($+1$),
+negative ($-1$), or mixed/neutral ($0$). A topic that was not mentioned
+was marked separately from an opinion that could not be interpreted.
+Neither of these missing-label categories was treated as a neutral zero.
+In particular, \texttt{interface\_motion} concerns the fluidity of the
+app's own interface, rather than tools for producing animations or videos.
+Generic praise could contribute to overall sentiment without establishing
+a positive opinion about a specific topic.
+
+For app $i$ and feature $j$, let $n_{ij}^{+}$, $n_{ij}^{-}$, and
+$n_{ij}^{0}$ denote the numbers of positive, negative, and mixed/neutral
+review labels. The app-level score is
+\[
+    s_{ij} =
+    \frac{n_{ij}^{+}-n_{ij}^{-}}
+         {n_{ij}^{+}+n_{ij}^{-}+n_{ij}^{0}},
+    \qquad
+    n_{ij}^{+}+n_{ij}^{-}+n_{ij}^{0}>0.
+\]
+The score lies between $-1$ and $1$, with higher values indicating more
+favorable assessed opinions. A score of zero may represent neutral/mixed
+feedback or an equal balance of positive and negative feedback. If the
+denominator is zero, the score remains missing. The 3,856 apps with no
+retained reviews are therefore included in the app table but have missing
+review-derived scores.
+
+The analysis preserves the labels for each selected review, their links
+to the original app and review identifiers, and model/prompt provenance.
+A separate support table records the number of observations underlying
+each feature score. These counts matter because a feature supported by
+only a few mentions can be unstable, even when an app has 200 sampled
+reviews. Pilot comparisons and a small production audit were used to
+inspect labeling behavior; they do not establish independent accuracy
+for all model-generated labels.
+
+\subsection{Final data files and interpretation}
+
+The four files prepared for analysis are stored under
+\path{data/processed/app_analysis_bundle/v1/}:
+\begin{enumerate}
+    \item \path{apps_metadata.csv}: all 28,856 apps and their 57 metadata
+    columns, including identifiers and collection information.
+    \item \path{apps_review_features.csv}: the same apps, their
+    \texttt{app\_id} identifiers, and the 14 review-derived scores.
+    \item \path{metadata_dictionary.csv}: definitions, formats,
+    missing-value meanings, and examples for every metadata column.
+    \item \path{review_features_dictionary.csv}: definitions, coding
+    rules, aggregation, and missing-value meanings for the review features.
+\end{enumerate}
+The two data tables must be joined by \texttt{app\_id}, not by row order.
+Original scraped data and the individual review analyses remain available
+in their separate collection and review-analysis directories.
+
+The resulting features summarize the available listings and the opinions
+expressed in a random sample of retained reviews. They should not be
+interpreted as independently verified app properties or estimates for all
+users. Random review sampling occurs within the retained corpus; it does
+not remove the app-discovery selection, reviewer self-selection, or the
+different time windows represented by each app's newest collected reviews.
+Subsequent analysis should therefore account for category differences,
+the chart-label coding rule, missing fields, and the amount of review evidence
+supporting each score.
+
+\end{document}

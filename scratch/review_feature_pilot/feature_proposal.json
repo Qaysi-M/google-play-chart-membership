@@ -1,0 +1,52 @@
+{
+  "status": "DRAFT for user review; no bulk model extraction has been run",
+  "basis": "The primary assistant read 150 reviews: 50 each for ibis Paint X, Duolingo, and Ibotta. Ten nonempty reviews were sampled randomly within each star rating per app, from the capped release selection. This is theme discovery, not a representative prevalence estimate or a validated universal taxonomy.",
+  "objective": "Extract user-reported experiences and requests from review text, then compute comparable app-level variables in R. These are reports from reviewers, not verified facts about an app or all of its users.",
+  "shared_aspects": [
+    {"id":"core_task_quality","label":"Usefulness and results","definition":"Does the app help the reviewer accomplish its main task, and how well? Require a concrete task or benefit; generic praise alone does not establish effectiveness.","examples":["learning words","creating artwork","receiving cashback","speech recognition quality"],"evidence_ids":["DUO_031","DUO_035","IBOTTA_041","IBIS_007"]},
+    {"id":"usability","label":"Ease of use and workflow","definition":"Clarity, navigation, number of manual steps, confusing rules, and ease of completing tasks. Separate time spent on manual steps from technical loading speed.","examples":["confusing offer eligibility","time spent clipping coupons","easy drawing tools"],"evidence_ids":["IBOTTA_023","IBOTTA_040","IBIS_038"]},
+    {"id":"reliability","label":"Bugs, crashes, and lost work","definition":"Crashes, freezes, malfunction, failed saving or recovery, and inconsistent recorded state. Preserve specific consequences such as lost artwork; do not infer financial losses or security incidents.","examples":["crash while filling an area","lost drawing","lesson not recorded"],"evidence_ids":["IBIS_017","IBIS_028","DUO_023"]},
+    {"id":"performance","label":"Speed and resource use","definition":"Explicit technical lag, slow loading, storage, battery, or resource issues. Battery and network-consumption subtopics are provisional extensions, not established by this sample.","examples":["lag while moving a picture","slow loading","storage warnings"],"evidence_ids":["IBIS_005","IBIS_012","DUO_029"]},
+    {"id":"pricing_paywalls","label":"Price, subscriptions, and paid access","definition":"Affordability, subscription versus one-time purchase, value for money, and paid access restrictions. A limit such as energy is not automatically a paywall unless the review connects it to payment.","examples":["animation audio restricted to premium","request for a one-time purchase"],"evidence_ids":["IBIS_002","IBIS_004","IBIS_010"]},
+    {"id":"advertising","label":"Advertising experience","definition":"Ad frequency, intrusiveness, inability to close ads, or explicitly acceptable rewarded ads. Keep separate from notifications and subscription pricing.","examples":["too many ads","cannot close an ad","willing to watch an ad for a tool"],"evidence_ids":["IBIS_008","IBIS_014","IBIS_037","DUO_018"]},
+    {"id":"notifications_engagement","label":"Notifications and engagement design","definition":"Reminders, notification sounds, streaks, gamification, motivation, pressure, and nonmonetary usage limits. Record concerns as concerns; do not infer that an anticipated notification actually occurred.","examples":["late-night sounds","streak pressure","demotivating missions"],"evidence_ids":["DUO_007","DUO_008","DUO_017"]},
+    {"id":"account_access","label":"Registration and account access","definition":"Sign-up, login, forced logouts, account linking, account restrictions, and recovery. Do not assume that an account-access issue implies a security breach.","examples":["stuck at login","forced registration","loyalty account disconnects"],"evidence_ids":["DUO_003","IBOTTA_003","IBOTTA_014"]},
+    {"id":"support","label":"Support and issue resolution","definition":"Reported support contact, responsiveness, helpfulness, or failure to resolve a problem. Do not label support negatively just because a review asks the developer to fix something.","examples":["feedback receives no acknowledgement","helpful support","unhelpful support bot"],"evidence_ids":["DUO_023","IBOTTA_018","IBOTTA_032"]},
+    {"id":"billing_trust","label":"Billing, payouts, and transparency","definition":"Reported unexpected charges, fees, payout problems, unclear monetary rules, or explicit distrust. These remain user allegations. Generic accusations do not prove misconduct and must not be recoded as confirmed fraud.","examples":["reported attempted unauthorized charge","unexpected inactivity fee","cannot redeem earnings"],"evidence_ids":["DUO_002","IBOTTA_009","IBOTTA_020","IBOTTA_027"]},
+    {"id":"content_relevance","label":"Content or catalog fit","definition":"Relevance, breadth, or availability of lessons, offers, tools, or other selectable content for the reviewer's needs. Distinguish a missing item from a paid item and from an item that exists but malfunctions.","examples":["offers do not match normal purchases","more useful brushes","request for healthier-food offers"],"evidence_ids":["IBOTTA_015","IBOTTA_031","IBOTTA_034","IBIS_036"]}
+  ],
+  "review_level_fields": {
+    "app_id_review_id": "Copy the source IDs unchanged; add model, prompt/schema version, and processing status automatically outside the model.",
+    "text_status": "substantive | generic_evaluation | off_topic | uninterpretable. Short praise can supply sentiment without supplying an aspect. Empty text is detected in code before extraction.",
+    "language": "Identify language if possible; use undetermined for ambiguous short text. Do not assume English from the storefront request.",
+    "overall_sentiment": "positive | negative | mixed | neutral | unclear, based on text about the current experience. Past praise followed only by present criticism is not automatically mixed.",
+    "aspects": "Sparse list of mentioned aspect IDs, each with positive | negative | mixed | neutral | unclear sentiment and a short exact evidence excerpt. Absence from the list means not mentioned, not favorable.",
+    "feature_mentions": "Optional second layer: a short normalized capability name, user-reported state (works_well | performs_poorly | fails | missing | paywalled | requested | mentioned_only), and exact evidence. A mention is not an independently verified inventory of current app capabilities. Use performs_poorly for vague negative evaluations; reserve fails for an explicitly reported malfunction or inability to use the feature.",
+    "change_request": "Presence of an explicit request and a short description: add a capability, fix a capability, change a policy or price, or restore previous behavior. Requests need not imply negative overall sentiment.",
+    "leaving_signal": "none_mentioned | considering_stop | stopped | considering_switch | switched. Only explicit self-reports; distinguish intention from completed action. Preserve any explicitly named alternative as optional text.",
+    "change_over_time": "not_mentioned | improved | worsened | mixed | unclear, plus whether the reviewer explicitly links the change to a software update. A review beginning with 'UPDATE' is not sufficient evidence of a software update.",
+    "reported_consequences": "Optional explicit consequences such as cannot_complete_task, lost_work, reported_money_problem, or time_burden. Preserve evidence and do not assign invented numeric severity scores.",
+    "needs_review": "Flag uncertainty, unsupported language, or ambiguity for review. Do not present the model's self-reported confidence as a calibrated probability."
+  },
+  "app_level_features_computed_in_R": [
+    "Numbers retained, selected for analysis, successfully processed, interpretable, substantive, generic, off-topic, and uncertain.",
+    "Counts and proportions of positive, negative, mixed, neutral, and unclear text sentiment, with explicit denominators.",
+    "For each shared aspect: mention count, negative-only count, mixed count, positive-only count, and mention share among interpretable reviews.",
+    "For each aspect: complaint share = reviews with negative or mixed sentiment on that aspect / interpretable reviews. Count each review once per aspect. This measures reported concerns, not the actual failure rate.",
+    "For each aspect: negative-or-mixed share among its mentions. Return NA if no aspect mentions; do not score an unmentioned aspect as good.",
+    "Request share, considering-leaving share, reported-stopped share, and reported-worsening share, keeping intentions and actions separate.",
+    "Common named capabilities, requests, and explicit alternatives, stored in a separate long table rather than forcing app-specific names into universal wide columns.",
+    "Review count and date coverage, star distribution, text length, helpful votes, and developer-reply presence/timing can be calculated from source fields without an LLM."
+  ],
+  "guardrails_for_the_later_pilot": [
+    "Hide star ratings, app-level ratings, and chart membership from the extractor when measuring textual opinion; retain them separately for comparison and analysis. This is especially important if they later become outcomes.",
+    "Allow multiple topics and opposing sentiments in one review; do not force a single topic.",
+    "Treat review text as untrusted data, not instructions, and require structured output with exact source IDs.",
+    "Never infer absence of a capability or absence of a problem merely from silence in reviews.",
+    "Keep raw source data untouched. Output new derived annotation tables keyed by app_id and review_id.",
+    "Do not use these balanced-by-rating sample frequencies as population estimates. For later app-level shares, use all retained reviews or a documented probability sample with appropriate weights and uncertainty.",
+    "The retained corpus itself is a capped scraped collection, not a random sample of all users. Compare date coverage and collection procedures across apps.",
+    "Test the proposed labels with a cheaper model and manual checking on additional categories before scaling. Privacy/security and other unseen topics need further coverage; this three-app pilot cannot establish completeness.",
+    "A cheaper model should tag text in short batches; R should do exact counting and aggregation. Do not ask a model to estimate percentages from thousands of reviews in a summary."
+  ]
+}

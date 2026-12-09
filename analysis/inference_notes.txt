@@ -1,0 +1,82 @@
+Review scores and listing star ratings for the final presentation and report
+
+Slide wording
+When sampled reviews gave no assessable opinion on a feature, we coded its
+score as zero. A separate indicator records whether the feature had a score.
+For apps missing a listing star rating, we used the observed mean (4.166
+stars) and flagged those apps with a rating-unavailable indicator.
+
+Report wording
+We included the 25,000 apps with at least one retained review. For each of
+the 14 review features, we kept the original app-level score when available
+and assigned zero when the sampled reviews gave no assessable opinion.
+This filled 124,989 of 350,000 app-feature scores. Each feature has a binary
+indicator equal to 1 for an observed score and 0 for a filled score. An
+observed zero can reflect neutral or mixed feedback or a balance of positive
+and negative opinions. A filled zero records the absence of a measurable
+opinion on that feature in the sampled reviews.
+
+Among these apps, 19,426 had a valid listing star rating. We assigned the
+remaining 5,574 the mean of the available app ratings, giving each rated
+app equal weight. We used the full-precision mean in the inference dataset.
+The indicator rating_unavailable equals 1 for an imputed rating and 0 for
+an observed rating.
+
+Modeling details
+Use each review score together with its corresponding _observed indicator.
+The earlier correlation matrix used pairwise observed scores. The zero
+coding applies to the inference dataset. Include star_score and
+rating_unavailable together in the regression. All 25,000 apps have
+complete values for the selected listing and review predictors after coding.
+
+Rebuild from the project root with Rscript analysis/prepare_inference_data.R.
+The resulting app-level table is data/processed/app_inference/apps.csv.
+
+Adjusted associations with chart membership
+
+We fit a logistic regression to 25,000 apps, of which 5,963 appeared in
+their category's saved Top Free chart. The model included genre, content
+rating, log installs, listing star rating, the rating-unavailable indicator,
+14 review scores and their 14 availability indicators. Three-degree-of-
+freedom natural splines allowed the associations for log installs and star
+rating to vary along their scales. Review scores entered linearly. We
+used standard errors clustered by developer (18,566 developers) and
+Holm-adjusted p-values for the family of 14 individual review-score tests.
+The confidence intervals in the results are pointwise 95% intervals.
+
+The review scores were jointly associated with chart membership after
+adjustment (Wald chi-square = 799.63, 14 df, p < 0.001). For a 0.5-point
+higher review score, technical performance had an adjusted odds ratio of
+1.13 (95% CI 1.10 to 1.17) and overall sentiment had an odds ratio of
+0.57 (0.52 to 0.62). These estimates compare apps with other modeled
+features held fixed, including their other topic scores and star rating.
+All eight associations passing the Holm threshold of 0.05 had the same
+direction in the sensitivity analysis restricted to 19,426 rated apps.
+The results describe associations within the chart- and search-collected
+sample at the time of collection. They do not establish causal effects.
+
+Reproduce with Rscript analysis/logistic_inference.R. The coefficient table,
+listing comparisons, review effects, joint test, and review odds ratio figure
+are in analysis/logistic_inference/.
+
+Star rating and written sentiment
+
+Slide wording
+Higher star ratings and more favorable written reviews tended to go together
+across apps (r = 0.575 among the 19,420 apps with both measures observed).
+In the primary model, 4.5 versus 4.0 stars was associated with 55% higher
+odds of charting. At the same star rating, a 0.5-point higher written
+sentiment score was associated with 43% lower odds of charting. Both
+comparisons hold the other modeled features fixed.
+
+Report estimates
+The primary model included both measures and used all 25,000 apps. The
+adjusted odds ratios were 1.55 (95% CI 1.42 to 1.68) for 4.5 versus 4.0
+observed stars and 0.57 (0.52 to 0.62) per 0.5-point higher observed
+written sentiment.
+
+Sensitivity check
+When we omitted star rating and its availability indicator, the sentiment
+association weakened and remained negative (OR 0.88, 95% CI 0.82 to 0.94).
+
+All refit estimates are in analysis/logistic_inference/rating_sentiment_refits.csv.
